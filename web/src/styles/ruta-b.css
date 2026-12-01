@@ -54,6 +54,7 @@ a { color: var(--link); }
 .btn.primary { background: var(--ink); color: var(--paper); }
 .btn.gold { background: var(--coin); color: var(--ink); }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+.btn.monitor { background: var(--ok-bg); color: var(--money); border: 1.5px solid var(--money); }
 .trust { color: var(--muted); font-size: 14px; margin: 16px 0 0; }
 
 /* section shell */
