@@ -1,33 +1,33 @@
-Alerta Am I Exposed · 01/12/2026
+Alerta Am I Exposed · 03/12/2026
 
-170 empresas y entidades aparecieron en sitios de filtración de ransomware en las últimas 24 horas.
-405 en los últimos 7 días.
-35 en Latinoamérica: Brasil, México, Venezuela, Chile, Colombia, República Dominicana, Perú, Argentina, Uruguay, Panamá, Costa Rica.
-62 grupos criminales activos.
-Retail y Consumo, el sector más golpeado de la semana: 41 casos.
+202 empresas y entidades aparecieron en sitios de filtración de ransomware en las últimas 24 horas.
+501 en los últimos 7 días.
+47 en Latinoamérica: Brasil, México, Venezuela, Chile, Argentina, República Dominicana, Colombia, Perú, Uruguay, Panamá.
+68 grupos criminales activos.
+Servicios Profesionales, el sector más golpeado de la semana: 56 casos.
 
 Lista completa por país, industria y grupo, actualizada cada día:
 am-i-exposed.com/es/daily-hack
 
-Fuentes: BBC News (vía ransomware.live), Brandefense, Brandefense ATLAS, Brandefense ATLAS y Ransom-DB, Brandefense ATLAS y ransomware.live, Brandefense y Ransom-DB, Brandefense y ransomware.live, Brandefense, ransomware.live y Ransom-DB, Crónica (México), DUPIN Noticias, DUPIN Noticias (radar 25/11), DUPIN Noticias (radar 25/11) y Brandefense, DUPIN Noticias (radar 26/11), DUPIN Noticias (radar 27/11), DysruptionHub, Emol, FrenchBreaches (vía ransomware.live), G1 (vía ransomware.live), Have I Been Pwned, Jornal Económico, La Política Online / DUPIN Noticias, Now Georgia (vía ransomware.live), Ransom-DB, Ransom-DB (leído con extractor de la Mac), Ransom-DB (vía extractor), RansomLook, ransomware.live, ransomware.live (ciberataques), ransomware.live (prensa), ransomware.live y Brandefense, ransomware.live y Ransom-DB, ransomware.live, Brandefense y Ransom-DB, RNZ, RNZ (vía ransomware.live), TechCrunch, Telegranducato (vía ransomware.live), The Standard HK (vía ransomware.live), Ville de Quimper
+Fuentes: BBC News (vía ransomware.live), Brandefense, Brandefense ATLAS, Brandefense ATLAS y Ransom-DB, Brandefense ATLAS y ransomware.live, Brandefense y Ransom-DB, Brandefense y ransomware.live, Brandefense, ransomware.live y Ransom-DB, BRED (comunicado), Crónica (México), DUPIN Noticias, DUPIN Noticias (radar 25/11), DUPIN Noticias (radar 25/11) y Brandefense, DUPIN Noticias (radar 26/11), DUPIN Noticias (radar 27/11), DUPIN Noticias (radar diario), DysruptionHub, Emol, FrenchBreaches (vía ransomware.live), G1 (vía ransomware.live), Have I Been Pwned, heise online, Jornal Económico, La Política Online / DUPIN Noticias, Now Georgia (vía ransomware.live), Port of Rotterdam (comunicado), Ransom-DB, Ransom-DB (leído con extractor de la Mac), Ransom-DB (vía extractor de la Mac) / Brandefense, Ransom-DB (vía extractor), RansomLook, ransomware.live, ransomware.live (ciberataques), ransomware.live (prensa), ransomware.live / Brandefense, ransomware.live / Ransom-DB, ransomware.live y Brandefense, ransomware.live y Ransom-DB, ransomware.live, Brandefense y Ransom-DB, RNZ, RNZ (vía ransomware.live), SBT News / Brandefense, TechCrunch, Telegranducato (vía ransomware.live), The Standard HK (vía ransomware.live), Ville de Quimper
 
 ========================================
 
-Alerta Am I Exposed · 01/12/2026
+Alerta Am I Exposed · 03/12/2026
 
-405 empresas y entidades en siete días. Esa es la cuenta de los sitios de filtración de ransomware de la última semana.
+501 empresas y entidades en siete días. Esa es la cuenta de los sitios de filtración de ransomware de la última semana.
 
 Un sitio de filtración es la página donde un grupo criminal publica a quién dice haber atacado, para presionar el pago. Aparecer ahí no prueba qué se llevaron: es el reclamo del grupo hasta que la víctima confirme.
 
 La semana en cifras:
-62 grupos activos.
-161 casos en Estados Unidos.
-35 en Latinoamérica: Brasil 11, México 7, Venezuela 5, Chile 4, Colombia 2, República Dominicana 1, Perú 1, Argentina 1, Uruguay 1, Panamá 1, Costa Rica 1.
-22 entidades de gobierno.
-Los sectores más golpeados: Retail y Consumo (41); Tecnología (39); Salud (36); Servicios Profesionales (35); Servicios Financieros y Seguros (33).
-En Perú la semana tuvo 1 caso(s): Gen Lab del Perú SAC.
+68 grupos activos.
+196 casos en Estados Unidos.
+47 en Latinoamérica: Brasil 20, México 9, Venezuela 5, Chile 4, Argentina 3, República Dominicana 2, Colombia 1, Perú 1, Uruguay 1, Panamá 1.
+27 entidades de gobierno.
+Los sectores más golpeados: Servicios Profesionales (56); Salud (55); Retail y Consumo (45); Tecnología (42); Servicios Financieros y Seguros (38).
+En Perú la semana tuvo 1 caso(s): Gen Lab del Perú S.A.C..
 
 ¿Qué es mejor para tu empresa: enterarte por tu propio monitoreo o por una lista como esta?
 
 Lista completa: am-i-exposed.com/es/daily-hack
-Fuentes: BBC News (vía ransomware.live), Brandefense, Brandefense ATLAS, Brandefense ATLAS y Ransom-DB, Brandefense ATLAS y ransomware.live, Brandefense y Ransom-DB, Brandefense y ransomware.live, Brandefense, ransomware.live y Ransom-DB, Crónica (México), DUPIN Noticias, DUPIN Noticias (radar 25/11), DUPIN Noticias (radar 25/11) y Brandefense, DUPIN Noticias (radar 26/11), DUPIN Noticias (radar 27/11), DysruptionHub, Emol, FrenchBreaches (vía ransomware.live), G1 (vía ransomware.live), Have I Been Pwned, Jornal Económico, La Política Online / DUPIN Noticias, Now Georgia (vía ransomware.live), Ransom-DB, Ransom-DB (leído con extractor de la Mac), Ransom-DB (vía extractor), RansomLook, ransomware.live, ransomware.live (ciberataques), ransomware.live (prensa), ransomware.live y Brandefense, ransomware.live y Ransom-DB, ransomware.live, Brandefense y Ransom-DB, RNZ, RNZ (vía ransomware.live), TechCrunch, Telegranducato (vía ransomware.live), The Standard HK (vía ransomware.live), Ville de Quimper
+Fuentes: BBC News (vía ransomware.live), Brandefense, Brandefense ATLAS, Brandefense ATLAS y Ransom-DB, Brandefense ATLAS y ransomware.live, Brandefense y Ransom-DB, Brandefense y ransomware.live, Brandefense, ransomware.live y Ransom-DB, BRED (comunicado), Crónica (México), DUPIN Noticias, DUPIN Noticias (radar 25/11), DUPIN Noticias (radar 25/11) y Brandefense, DUPIN Noticias (radar 26/11), DUPIN Noticias (radar 27/11), DUPIN Noticias (radar diario), DysruptionHub, Emol, FrenchBreaches (vía ransomware.live), G1 (vía ransomware.live), Have I Been Pwned, heise online, Jornal Económico, La Política Online / DUPIN Noticias, Now Georgia (vía ransomware.live), Port of Rotterdam (comunicado), Ransom-DB, Ransom-DB (leído con extractor de la Mac), Ransom-DB (vía extractor de la Mac) / Brandefense, Ransom-DB (vía extractor), RansomLook, ransomware.live, ransomware.live (ciberataques), ransomware.live (prensa), ransomware.live / Brandefense, ransomware.live / Ransom-DB, ransomware.live y Brandefense, ransomware.live y Ransom-DB, ransomware.live, Brandefense y Ransom-DB, RNZ, RNZ (vía ransomware.live), SBT News / Brandefense, TechCrunch, Telegranducato (vía ransomware.live), The Standard HK (vía ransomware.live), Ville de Quimper
