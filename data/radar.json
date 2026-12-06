@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T15:52:00+00:00",
+ "generated": "2026-12-06T15:53:39+00:00",
  "window_days": 180,
  "sources": [
   {
@@ -15,6 +15,146 @@
  ],
  "items": [
   {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Sunland RV Resorts",
+   "group": "qilin",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/qilin",
+   "id": "e0ae1669a1859fd1",
+   "country": "US",
+   "sector": "hoteleria",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Spine Institute of Central Florida",
+   "group": "qilin",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/qilin",
+   "id": "627e4804c7127bc3",
+   "country": "US",
+   "sector": "salud",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Kurume Intelligence System",
+   "group": "spirals",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/spirals",
+   "id": "1736e9bf79389f8d",
+   "country": "JP",
+   "sector": "tecnologia",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Grebing Law",
+   "group": "qilin",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/qilin",
+   "id": "1923bfee6138fd03",
+   "country": "US",
+   "sector": "servicios",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Estes Express Lines",
+   "group": "emperador",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/emperador",
+   "id": "afb5e3ef7984f796",
+   "country": "US",
+   "sector": "transporte",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Duckor Metzger & Wynne",
+   "group": "qilin",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/qilin",
+   "id": "55321e11851c422e",
+   "country": "US",
+   "sector": "servicios",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Company #7 me*****le*****co.com",
+   "group": "obsoft",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/obsoft",
+   "id": "85d16505638fa034",
+   "country": "US",
+   "sector": "otros",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Centext Legal Services",
+   "group": "qilin",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/qilin",
+   "id": "fbbc19977d0ee49a",
+   "country": "US",
+   "sector": "servicios",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Casey Gerry",
+   "group": "qilin",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/qilin",
+   "id": "a1958ff3fc2e10bd",
+   "country": "US",
+   "sector": "servicios",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-06",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Antonyan Miranda",
+   "group": "qilin",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/qilin",
+   "id": "29e55a52eacdf696",
+   "country": "US",
+   "sector": "servicios",
+   "tried": 1
+  },
+  {
    "day": "2026-12-05",
    "seen": "2026-12-05T15:51:40+00:00",
    "victim": "specialty-hospital.com",
@@ -26,6 +166,20 @@
    "id": "30e1ef90a22b0c47",
    "country": "",
    "sector": "salud",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-05",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "iDocket",
+   "group": "wallstreet",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/wallstreet",
+   "id": "3bb61c6347490acd",
+   "country": "US",
+   "sector": "tecnologia",
    "tried": 1
   },
   {
@@ -68,6 +222,20 @@
    "id": "83c9eb0e2438f7e1",
    "country": "US",
    "sector": "salud",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-05",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "UNKNOWN - United States",
+   "group": "vexy",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/vexy",
+   "id": "149344b36ff9a37f",
+   "country": "US",
+   "sector": "otros",
    "tried": 1
   },
   {
@@ -128,6 +296,20 @@
   },
   {
    "day": "2026-12-05",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Mudajaya Group Berhad",
+   "group": "lamashtu",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/lamashtu",
+   "id": "bc519a8b5b573073",
+   "country": "MY",
+   "sector": "construccion",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-05",
    "seen": "2026-12-05T15:51:40+00:00",
    "victim": "Liberty Mutual LEAK DATE: 2026-12-04",
    "group": "redwire",
@@ -138,6 +320,20 @@
    "id": "dd1addb16f77b6ab",
    "country": "US",
    "sector": "finanzas",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-05",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Hunza Group",
+   "group": "lamashtu",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/lamashtu",
+   "id": "ef53a1000a8cdb9e",
+   "country": "MY",
+   "sector": "construccion",
    "tried": 1
   },
   {
@@ -166,6 +362,20 @@
    "id": "b2aecb0a3f8fe978",
    "country": "",
    "sector": "servicios",
+   "tried": 1
+  },
+  {
+   "day": "2026-12-05",
+   "seen": "2026-12-06T15:53:32+00:00",
+   "victim": "Cleveland Independent School District",
+   "group": "interlock",
+   "type": "ransomware",
+   "status": "reclamado",
+   "source": "RansomLook",
+   "sourceUrl": "https://www.ransomlook.io/group/interlock",
+   "id": "76cef07599b21fdb",
+   "country": "US",
+   "sector": "educacion",
    "tried": 1
   },
   {

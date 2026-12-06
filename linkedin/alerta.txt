@@ -1,10 +1,10 @@
-Alerta Am I Exposed · 05/12/2026
+Alerta Am I Exposed · 06/12/2026
 
-221 empresas y entidades aparecieron en sitios de filtración de ransomware en las últimas 24 horas.
-720 en los últimos 7 días.
-60 en Latinoamérica: Brasil, México, Chile, Argentina, Venezuela, Colombia, República Dominicana, Bolivia, Honduras, Paraguay, Perú.
-71 grupos criminales activos.
-Retail y Consumo, el sector más golpeado de la semana: 134 casos.
+36 empresas y entidades aparecieron en sitios de filtración de ransomware en las últimas 24 horas.
+718 en los últimos 7 días.
+58 en Latinoamérica: Brasil, México, Argentina, Chile, República Dominicana, Colombia, Venezuela, Bolivia, Honduras, Paraguay, Perú.
+69 grupos criminales activos.
+Retail y Consumo, el sector más golpeado de la semana: 132 casos.
 
 Lista completa por país, industria y grupo, actualizada cada día:
 am-i-exposed.com/es/daily-hack
@@ -13,18 +13,18 @@ Fuentes: BBC News (vía ransomware.live), Brandefense, Brandefense Atlas, Brande
 
 ========================================
 
-Alerta Am I Exposed · 05/12/2026
+Alerta Am I Exposed · 06/12/2026
 
-720 empresas y entidades en siete días. Esa es la cuenta de los sitios de filtración de ransomware de la última semana.
+718 empresas y entidades en siete días. Esa es la cuenta de los sitios de filtración de ransomware de la última semana.
 
 Un sitio de filtración es la página donde un grupo criminal publica a quién dice haber atacado, para presionar el pago. Aparecer ahí no prueba qué se llevaron: es el reclamo del grupo hasta que la víctima confirme.
 
 La semana en cifras:
-71 grupos activos.
-217 casos en Estados Unidos.
-60 en Latinoamérica: Brasil 29, México 7, Chile 5, Argentina 5, Venezuela 5, Colombia 3, República Dominicana 2, Bolivia 1, Honduras 1, Paraguay 1, Perú 1.
+69 grupos activos.
+230 casos en Estados Unidos.
+58 en Latinoamérica: Brasil 28, México 7, Argentina 6, Chile 4, República Dominicana 3, Colombia 3, Venezuela 3, Bolivia 1, Honduras 1, Paraguay 1, Perú 1.
 32 entidades de gobierno.
-Los sectores más golpeados: Retail y Consumo (134); Salud (72); Servicios Profesionales (71); Tecnología (58); Manufactura (49).
+Los sectores más golpeados: Retail y Consumo (132); Salud (73); Servicios Profesionales (72); Tecnología (60); Manufactura (46).
 En Perú la semana tuvo 1 caso(s): Gen Lab del Perú S.A.C..
 
 ¿Qué es mejor para tu empresa: enterarte por tu propio monitoreo o por una lista como esta?
