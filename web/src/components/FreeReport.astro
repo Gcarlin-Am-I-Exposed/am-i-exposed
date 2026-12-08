@@ -21,6 +21,7 @@ const rs = es
       upTo: 'hasta', perPerson: 'por persona',
       openChip: 'Abierto', closedChip: 'Cerrado',
       claimBy: 'Reclama hasta', eligible: 'Quién califica:', claimAt: 'Sitio oficial de reclamo',
+      noSite: 'Aún no tenemos un sitio oficial de reclamo registrado para este.',
       breachHead: 'Filtraciones en las que apareció tu email',
       exposed: 'Expuesto:', stealer: 'En un stealer log',
       reliefHead: '¿Quieres el paso a paso?',
@@ -41,6 +42,7 @@ const rs = es
       upTo: 'up to', perPerson: 'per person',
       openChip: 'Open', closedChip: 'Closed',
       claimBy: 'Claim by', eligible: 'Who qualifies:', claimAt: 'Official claim site',
+      noSite: 'No official claim site on record for this one yet.',
       breachHead: 'Breaches your email appeared in',
       exposed: 'Exposed:', stealer: 'In a stealer log',
       reliefHead: 'Want the step-by-step?',
@@ -58,6 +60,7 @@ const rs = es
 <script type="application/json" id="frI18n" set:html={JSON.stringify(rs)}></script>
 
 <script>
+  import { normalizar, mostrar } from '../lib/claim-site.mjs';
   const root = document.getElementById('freeReport');
   const i18nEl = document.getElementById('frI18n');
   if (root && i18nEl) {
@@ -110,9 +113,15 @@ const rs = es
             ? `<span class="fr-amt">${esc(S.upTo)} ${money(it.porPersona)} <small>${esc(S.perPerson)}</small></span>` : '';
           const by = (open && it.plazo) ? `<p class="fr-by">${esc(S.claimBy)} ${esc(prettyDate(it.plazo))}</p>` : '';
           const elig = it.elegible ? `<p class="fr-elig"><b>${esc(S.eligible)}</b> ${esc(it.elegible)}</p>` : '';
-          const link = it.sitio
-            ? `<a class="fr-claim" href="https://${esc(it.sitio)}" target="_blank" rel="noopener noreferrer nofollow">${esc(S.claimAt)}: ${esc(it.sitio)} ↗</a>`
-            : '';
+          // The claim host is scraped third-party data. Validate it with the
+          // same rule the static pages use (claim-site.mjs, twin of
+          // _claim_site.py) before it becomes the highest-trust link on the
+          // page. A host that does not pass is never linked.
+          const href = normalizar(it.sitio);
+          const disp = mostrar(it.sitio);
+          const link = href
+            ? `<a class="fr-claim" href="${esc(href)}" target="_blank" rel="noopener noreferrer nofollow">${esc(S.claimAt)}: ${esc(disp)} ↗</a>`
+            : (it.sitio ? `<p class="fr-note">${esc(S.noSite)}</p>` : '');
           return `<div class="fr-set ${open ? 'open' : 'closed'}"><div class="fr-set-h">`
             + `<span class="fr-co">${esc(it.empresa)}</span>${chip}</div>`
             + `${amt}${by}${elig}${link}</div>`;

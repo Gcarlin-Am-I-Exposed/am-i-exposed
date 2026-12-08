@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Comprueba que los dos validadores del sitio de reclamo dicen lo mismo.
 
-Hay dos porque el enlace se escribe en dos sitios: el generador lo mete en
-las paginas estaticas, y app.js lo pinta en la tarjeta leyendo un JSON
-servido. Dos implementaciones de la misma regla, en dos lenguajes, es una
-pareja que se separa sola con el tiempo.
+Hay dos porque el enlace se escribe en dos sitios: el generador en Python lo
+mete en las paginas estaticas, y el sitio Astro lo pinta en el reporte gratis
+(FreeReport) leyendo el JSON del indice de acuerdos en el navegador. Dos
+implementaciones de la misma regla, en dos lenguajes, es una pareja que se
+separa sola con el tiempo.
+
+El lado JavaScript vive en web/src/lib/claim-site.mjs, el mismo modulo que
+importa FreeReport.astro, para que esta prueba corra el codigo real que se
+publica, no una copia.
 
 Y ya se habia separado una vez. El de Python limpiaba los signos de los dos
 extremos y el de JavaScript solo de la cola, asi que "<evil.com" salia como
@@ -16,11 +21,14 @@ sola entrada. Corre en el flujo semanal, antes de generar nada.
 
 Uso: python3 tools/test-claim-site.py
 """
-import json, os, re, subprocess, sys
+import json, os, subprocess, sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import _claim_site as claim_site
+
+JS_MODULE = Path(ROOT, 'web', 'src', 'lib', 'claim-site.mjs')
 
 CORPUS = [
     # los que deben pasar
@@ -50,17 +58,18 @@ CORPUS = [
     'HTTPS://NMGSettlement.com', 'hTTp://x.com',
 ]
 
-JS_FUNC = re.compile(r'^const CLAIM_HOST.*?^}', re.S | re.M)
-
-
 def resultados_js(corpus):
-    app = open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read()
-    m = JS_FUNC.search(app)
-    if not m:
-        raise SystemExit('no encuentro sitioValido() en app.js')
-    script = m.group(0) + '\nconst entrada = JSON.parse(process.argv[1]);\n' \
-             'console.log(JSON.stringify(entrada.map(v => sitioValido(v))));'
-    out = subprocess.run(['node', '-e', script, json.dumps(corpus)],
+    if not JS_MODULE.exists():
+        raise SystemExit(f'no encuentro el validador JS en {JS_MODULE}')
+    # Importa el modulo real que publica FreeReport y corre su mostrar() sobre
+    # el corpus. mostrar() es el valor que se escribe en pantalla, igual que en
+    # Python, asi que los dos lados se comparan directamente.
+    script = (
+        f'import {{ mostrar }} from {json.dumps(JS_MODULE.as_uri())};\n'
+        'const entrada = JSON.parse(process.argv[1]);\n'
+        'console.log(JSON.stringify(entrada.map(v => mostrar(v))));'
+    )
+    out = subprocess.run(['node', '--input-type=module', '-e', script, json.dumps(corpus)],
                          capture_output=True, text=True)
     if out.returncode:
         raise SystemExit('node fallo:\n' + out.stderr)
