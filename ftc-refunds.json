@@ -1,8 +1,35 @@
 {
   "source": "https://www.ftc.gov/enforcement/refunds",
-  "generated": "2026-11-23T21:01:37Z",
-  "count": 79,
+  "generated": "2026-12-08T15:56:12Z",
+  "count": 76,
   "programs": [
+    {
+      "name": "Leader Automotive Group Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/leader-automotive-group-refunds",
+      "products": null,
+      "date": "December 2026",
+      "date_sort": "2026-12",
+      "administrator": "1- JND Legal Administration",
+      "phone": "844-924-0850"
+    },
+    {
+      "name": "Aqua Finance Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/aqua-finance-refunds",
+      "products": null,
+      "date": "December 2026",
+      "date_sort": "2026-12",
+      "administrator": "Epiq Systems",
+      "phone": "1-888-884-8509"
+    },
+    {
+      "name": "Cerebral Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/cerebral-refunds",
+      "products": null,
+      "date": "November 2026",
+      "date_sort": "2026-11",
+      "administrator": "Epiq Systems",
+      "phone": "1-888-884-6036"
+    },
     {
       "name": "Herbalife Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/herbalife-refunds",
@@ -175,15 +202,6 @@
       "phone": "1-833-711-0291"
     },
     {
-      "name": "Handy Technologies Settlement",
-      "url": "https://www.ftc.gov/enforcement/refunds/handy-technologies-settlement",
-      "products": null,
-      "date": "July 2026",
-      "date_sort": "2026-07",
-      "administrator": "Simpluris",
-      "phone": "1-833-647-9063"
-    },
-    {
       "name": "The Sales Mentor Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/sales-mentor-refunds",
       "products": null,
@@ -191,6 +209,15 @@
       "date_sort": "2026-07",
       "administrator": "JND Legal Administration",
       "phone": "1-877-930-1733"
+    },
+    {
+      "name": "Handy Technologies Settlement",
+      "url": "https://www.ftc.gov/enforcement/refunds/handy-technologies-settlement",
+      "products": null,
+      "date": "July 2026",
+      "date_sort": "2026-07",
+      "administrator": "Simpluris",
+      "phone": "1-833-647-9063"
     },
     {
       "name": "Zurixx Refunds",
@@ -211,15 +238,6 @@
       "phone": "1-833-889-7400"
     },
     {
-      "name": "Yellowstone Capital Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/yellowstone-capital-refunds",
-      "products": null,
-      "date": "June 2026",
-      "date_sort": "2026-06",
-      "administrator": "Epiq Systems",
-      "phone": "1-855-604-1861"
-    },
-    {
       "name": "Golden Home Services Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/golden-home-services-settlement",
       "products": null,
@@ -227,6 +245,15 @@
       "date_sort": "2026-06",
       "administrator": "JND Legal Administration",
       "phone": "1-833-674-0067"
+    },
+    {
+      "name": "Yellowstone Capital Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/yellowstone-capital-refunds",
+      "products": null,
+      "date": "June 2026",
+      "date_sort": "2026-06",
+      "administrator": "Epiq Systems",
+      "phone": "1-855-604-1861"
     },
     {
       "name": "Brigit Refunds",
@@ -247,15 +274,6 @@
       "phone": "1-844-804-3922"
     },
     {
-      "name": "Coulter Motor Company Settlement",
-      "url": "https://www.ftc.gov/enforcement/refunds/coulter-motor-company-settlement",
-      "products": null,
-      "date": "May 2026",
-      "date_sort": "2026-05",
-      "administrator": "JND Legal Administration",
-      "phone": "1-866-910-0913"
-    },
-    {
       "name": "National Landmark Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/national-landmark-refunds",
       "products": null,
@@ -263,6 +281,15 @@
       "date_sort": "2026-05",
       "administrator": "Simpluris",
       "phone": "1-844-804-5497"
+    },
+    {
+      "name": "Coulter Motor Company Settlement",
+      "url": "https://www.ftc.gov/enforcement/refunds/coulter-motor-company-settlement",
+      "products": null,
+      "date": "May 2026",
+      "date_sort": "2026-05",
+      "administrator": "JND Legal Administration",
+      "phone": "1-866-910-0913"
     },
     {
       "name": "SuperGoodDeals.com Refunds",
@@ -283,15 +310,6 @@
       "phone": "1-877-753-2846"
     },
     {
-      "name": "NGL Settlement",
-      "url": "https://www.ftc.gov/enforcement/refunds/ngl-settlement",
-      "products": null,
-      "date": "April 2026",
-      "date_sort": "2026-04",
-      "administrator": "Rust Consulting, Inc.",
-      "phone": "1-800-351-7161"
-    },
-    {
       "name": "Credit Karma Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/credit-karma-settlement",
       "products": null,
@@ -299,6 +317,15 @@
       "date_sort": "2026-04",
       "administrator": "JND Legal Administration",
       "phone": "1-866-848-0871"
+    },
+    {
+      "name": "NGL Settlement",
+      "url": "https://www.ftc.gov/enforcement/refunds/ngl-settlement",
+      "products": null,
+      "date": "April 2026",
+      "date_sort": "2026-04",
+      "administrator": "Rust Consulting, Inc.",
+      "phone": "1-800-351-7161"
     },
     {
       "name": "Hey Dude Refunds",
@@ -400,15 +427,6 @@
       "phone": "1-877-625-9449"
     },
     {
-      "name": "RevMountain Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/revmountain-refunds",
-      "products": null,
-      "date": "August 2025",
-      "date_sort": "2025-08",
-      "administrator": "Epiq Systems",
-      "phone": "1-888-574-7818"
-    },
-    {
       "name": "Arise Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/arise-settlement",
       "products": null,
@@ -472,15 +490,6 @@
       "phone": "1-833-296-0723"
     },
     {
-      "name": "Nexway Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/nexway-refunds",
-      "products": null,
-      "date": "June 2025",
-      "date_sort": "2025-06",
-      "administrator": "JND Legal Administration",
-      "phone": "1-888-995-0315"
-    },
-    {
       "name": "Care.com Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/carecom-refunds",
       "products": null,
@@ -508,15 +517,6 @@
       "phone": "1-888-304-0228"
     },
     {
-      "name": "Cerebral Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/cerebral-refunds",
-      "products": null,
-      "date": "May 2025",
-      "date_sort": "2025-05",
-      "administrator": "Epiq Systems",
-      "phone": "1-888-884-6036"
-    },
-    {
       "name": "BetterHelp Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/betterhelp-refunds",
       "products": null,
@@ -535,15 +535,6 @@
       "phone": "1-866-675-2533"
     },
     {
-      "name": "Response Marketing Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/response-marketing-refunds",
-      "products": null,
-      "date": "March 2025",
-      "date_sort": "2025-03",
-      "administrator": "JND Legal Administration",
-      "phone": "1-877-871-0474"
-    },
-    {
       "name": "Career Step Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/career-step-refunds",
       "products": null,
@@ -551,15 +542,6 @@
       "date_sort": "2025-03",
       "administrator": "Simpluris",
       "phone": "1-866-675-2824"
-    },
-    {
-      "name": "Vitagene Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/vitagene-refunds",
-      "products": null,
-      "date": "March 2025",
-      "date_sort": "2025-03",
-      "administrator": "Simpluris",
-      "phone": "1-888-427-9238"
     },
     {
       "name": "Arete Financial Refunds",
@@ -580,15 +562,6 @@
       "phone": "1-844-746-4695"
     },
     {
-      "name": "Aqua Finance Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/aqua-finance-refunds",
-      "products": null,
-      "date": "February 2025",
-      "date_sort": "2025-02",
-      "administrator": "Epiq Systems",
-      "phone": "1-888-884-8509"
-    },
-    {
       "name": "Fashion Nova Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/fashion-nova-settlement",
       "products": null,
@@ -607,15 +580,6 @@
       "phone": "1-833-472-1996"
     },
     {
-      "name": "MyScore Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/myscore-refunds",
-      "products": null,
-      "date": "November 2024",
-      "date_sort": "2024-11",
-      "administrator": "Simpluris",
-      "phone": "1-844-804-5464"
-    },
-    {
       "name": "Warrior Trading Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/warrior-trading-refunds",
       "products": null,
@@ -623,6 +587,15 @@
       "date_sort": "2024-11",
       "administrator": "JND Legal Administration",
       "phone": "1-844-633-0694"
+    },
+    {
+      "name": "MyScore Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/myscore-refunds",
+      "products": null,
+      "date": "November 2024",
+      "date_sort": "2024-11",
+      "administrator": "Simpluris",
+      "phone": "1-844-804-5464"
     },
     {
       "name": "Rejuvica Refunds",
