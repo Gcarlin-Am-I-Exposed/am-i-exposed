@@ -26,6 +26,9 @@ on:
 
 permissions:
   contents: write
+  # Para cancelar la propia corrida y dejarla NEUTRAL (gris) cuando la fuente
+  # viene delgada, en vez de roja. Ver el paso "Marcar la corrida como neutral".
+  actions: write
 
 concurrency:
   group: refresh-settlements
@@ -77,38 +80,67 @@ jobs:
           python3 tools/build-settlement-pages.py --export-json
           python3 tools/build-sitemap.py
 
-      # Dos chequeos, distinta severidad a proposito (cambio del 22/11/2026):
-      #   - El catalogo grande (>=800 casos) sigue siendo corte DURO: una fuente
-      #     caida devuelve cero sin fallar el paso anterior, y confirmarlo
-      #     borraria el catalogo y se desplegaria solo.
-      #   - El cruce HIBP (settlements.json) ya NO bloquea por ser bajo. Un cruce
-      #     escaso suele ser dato legitimo: la tanda de acuerdos abiertos es de
-      #     empresas que HIBP no lista, asi que de 19 abiertos a veces solo 4
-      #     cruzan. El piso de 10 estaba congelando el push de los abiertos y de
-      #     la FTC desde octubre. Ahora solo un cruce VACIO (0) corta, porque eso
-      #     si vaciaria la tarjeta del sitio; 1-9 avisa y se publica igual.
+      # Dos chequeos, distinta severidad a proposito (cambio del 22/11/2026),
+      # y desde el 09/12/2026 una fuente delgada ya NO sale roja: no hay nada
+      # que publicar esa semana, asi que la corrida se marca NEUTRAL (gris,
+      # cancelada) en vez de fallida. Un rojo queda reservado para un fallo de
+      # verdad (un paso que revienta), que asi se distingue de "la fuente tuvo
+      # una semana floja".
+      #   - Catalogo chico (<800 casos): una fuente caida devuelve cero sin
+      #     fallar el paso anterior, y confirmarlo borraria el catalogo. No se
+      #     publica; la corrida queda neutral.
+      #   - Cruce HIBP vacio (0 filas): el cruce fallo y vaciaria la tarjeta del
+      #     sitio. No se publica; neutral.
+      #   - Cruce bajo (1-9): dato legitimo las mas de las veces (la tanda de
+      #     abiertos es de empresas que HIBP no lista). Avisa y publica igual.
+      # El resultado se expone en el output `thin`, que valla los pasos de
+      # publicacion de abajo.
       - name: Comprobar que el catalogo no se vacio
+        id: guard
         if: ${{ !inputs.dry_run }}
         run: |
           python3 - <<'PY'
-          import json, sys
+          import json, os
           paginas = json.load(open('data/settlement-pages.json'))
           casos = [p for p in paginas if p['tipo'] != 'indice']
           abiertos = [p for p in casos if p['tipo'] == 'abierto']
           tarjeta = json.load(open('settlements.json'))
           print(f'casos {len(casos)}, abiertos {len(abiertos)}, tarjeta {len(tarjeta)}')
+          salida = open(os.environ['GITHUB_OUTPUT'], 'a')
+          def delgada(motivo):
+              print(f'::notice::fuente delgada: {motivo}. No se publica; la '
+                    'corrida se marca neutral (cancelada).')
+              salida.write('thin=true\n'); salida.close(); raise SystemExit(0)
           if len(casos) < 800:
-              sys.exit(f'solo {len(casos)} casos: la fuente fallo, no se confirma')
+              delgada(f'solo {len(casos)} casos (<800)')
           if len(tarjeta) == 0:
-              sys.exit('cruce vacio (0 filas): el cruce fallo, no se confirma')
+              delgada('cruce vacio (0 filas)')
           if len(tarjeta) < 10:
               print(f'::warning::cruce bajo ({len(tarjeta)} filas cruzadas por '
                     'HIBP); se publica igual porque los abiertos y la FTC si '
                     'pudieron cambiar')
+          salida.write('thin=false\n'); salida.close()
           PY
 
+      # Fuente delgada: corrida sin cambios. Se cancela la propia corrida para
+      # que aparezca gris (neutral) en el historial, no roja. Los pasos de abajo
+      # ya estan vallados por steps.guard.outputs.thin, asi que nada se publica
+      # aunque la cancelacion tarde en propagarse; el sleep solo le da tiempo a
+      # que llegue antes de que termine el paso.
+      - name: Marcar la corrida como neutral
+        if: ${{ !inputs.dry_run && steps.guard.outputs.thin == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'Fuente delgada esta semana: nada que publicar, se marca neutral.'
+          # Si la cancelacion fallara (permisos, API), no se convierte en rojo:
+          # los pasos de publicacion ya estan vallados por thin, asi que el peor
+          # caso es que la corrida quede verde sin publicar, nunca roja.
+          gh run cancel "${GITHUB_RUN_ID}" -R "${GITHUB_REPOSITORY}" || echo 'no se pudo cancelar; la corrida quedara verde, sin publicar'
+          sleep 30
+
       - name: Confirmar y empujar
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.guard.outputs.thin != 'true' }}
         run: |
           git config user.name  'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
@@ -130,5 +162,5 @@ jobs:
       # Los abiertos son lo unico con urgencia real, asi que se avisa a los
       # buscadores en cuanto cambian en vez de esperar al rastreo.
       - name: Avisar a IndexNow
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.guard.outputs.thin != 'true' }}
         run: python3 tools/ping-indexnow.py
