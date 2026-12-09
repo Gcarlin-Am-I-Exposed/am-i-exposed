@@ -23,6 +23,13 @@ const items =
       ];
 
 const homeHref = lang === 'es' ? '/es/' : '/';
+
+// Direct $5 report checkout from the pricing teaser: an email is all the
+// checkout API needs (api/checkout.js), and the paid plan is personalised from
+// that email server-side. Same mechanism as the in-report relief button.
+const buy = lang === 'es'
+  ? { ph: 'tu@email.com', errEmail: 'Ingresa tu email para continuar.', payFail: 'No se pudo iniciar el pago. Inténtalo de nuevo.', loading: 'Abriendo el pago seguro…' }
+  : { ph: 'you@email.com', errEmail: 'Enter your email to continue.', payFail: "Couldn't start checkout. Please try again.", loading: 'Opening secure checkout…' };
 ---
 <header class="head">
   <div class="wrap">
@@ -114,7 +121,11 @@ const homeHref = lang === 'es' ? '/es/' : '/';
           <li>{t.p1b}</li>
           <li>{t.p1c}</li>
         </ul>
-        <a class="btn primary" href={lang === 'es' ? '/es/precios/' : '/pricing/'}>{t.p1cta}</a>
+        <form class="buy-report" data-report-buy data-lang={lang}>
+          <input type="email" name="email" placeholder={buy.ph} aria-label={buy.ph} required autocomplete="email" />
+          <button class="btn primary" type="submit">{t.p1cta}</button>
+          <p class="buy-err" role="alert" hidden></p>
+        </form>
       </div>
       <div class="pcard feat">
         <span class="save">{t.save}</span>
@@ -137,6 +148,8 @@ const homeHref = lang === 'es' ? '/es/' : '/';
   </div>
 </footer>
 
+<script type="application/json" id="buyI18n" set:html={JSON.stringify(buy)}></script>
+
 <script>
   // The result card above is an EXAMPLE. Its two CTAs send the visitor back to
   // the hero email bar — the real first step — rather than nowhere.
@@ -147,6 +160,35 @@ const homeHref = lang === 'es' ? '/es/' : '/';
       email.scrollIntoView({ behavior: 'smooth', block: 'center' });
       // Focus after the scroll settles so the keyboard/caret lands correctly.
       window.setTimeout(() => email.focus({ preventScroll: true }), 420);
+    });
+  }
+
+  // $5 report: email -> Stripe checkout, straight from the pricing teaser.
+  const buyS = JSON.parse(document.getElementById('buyI18n')?.textContent || '{}');
+  for (const form of document.querySelectorAll('form[data-report-buy]')) {
+    const lang = (form as HTMLElement).getAttribute('data-lang') || 'en';
+    const input = form.querySelector('input[name="email"]') as HTMLInputElement;
+    const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const err = form.querySelector('.buy-err') as HTMLElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const addr = (input.value || '').trim();
+      if (!addr || !input.checkValidity()) { err.textContent = buyS.errEmail; err.hidden = false; return; }
+      err.hidden = true;
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = buyS.loading;
+      try {
+        const r = await fetch('/api/checkout?plan=report', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang, email: addr }),
+        });
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || !data.url) throw new Error((data && data.error) || buyS.payFail);
+        window.location.href = data.url;
+      } catch (e2: any) {
+        btn.disabled = false; btn.textContent = label;
+        err.textContent = (e2 && e2.message) ? e2.message : buyS.payFail; err.hidden = false;
+      }
     });
   }
 </script>

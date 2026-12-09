@@ -168,6 +168,11 @@ ul.exposed li { margin: 3px 0; }
 .pcard .feats svg { flex: none; margin-top: 3px; color: var(--money); }
 .pcard .buy { margin-top: auto; }
 .pcard .buy .btn { width: 100%; margin-top: 4px; }
+.buy-report { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.buy-report input[type="email"] { width: 100%; border: 1px solid var(--rule); background: var(--surface); border-radius: var(--pill); padding: 0 18px; min-height: 52px; font: 16px var(--font-ui); color: var(--ink); }
+.buy-report input[type="email"]:focus { outline: 3px solid var(--gold-deep); outline-offset: 2px; border-color: var(--gold-deep); }
+.buy-report .btn { width: 100%; }
+.buy-report .buy-err { margin: 0; font-size: 13px; color: var(--alert); }
 .plan-fine { color: var(--muted); font-size: 13px; margin-top: 18px; max-width: 70ch; }
 @media (max-width: 860px) { .price3 { grid-template-columns: 1fr; } }
 
