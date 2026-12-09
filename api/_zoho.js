@@ -224,6 +224,72 @@ export async function syncSignup({ email, lang, createdAt }) {
     }
 }
 
+// True when a contact with this email already exists in the CRM. Zoho answers
+// 204 (no content) when its search finds nothing.
+async function contactExists(email) {
+    const { token, apiDomain } = await accessToken();
+    const url = `${apiDomain}/crm/v8/${MODULE}/search?email=${encodeURIComponent(email)}`;
+    const response = await fetch(url, {
+        headers: { 'Authorization': `Zoho-oauthtoken ${token}` },
+        signal: AbortSignal.timeout(5000),
+    });
+    if (response.status === 204) return false;
+    if (!response.ok) throw new Error(`Zoho search failed: ${response.status}`);
+    const body = await response.json().catch(() => ({}));
+    return Array.isArray(body.data) && body.data.length > 0;
+}
+
+// Create-only: insert a new contact, never touch an existing one. Used by the
+// breach-alert path, which must not overwrite anybody's Description.
+async function insertContact(fields) {
+    const { token, apiDomain } = await accessToken();
+    const response = await fetch(`${apiDomain}/crm/v8/${MODULE}`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Zoho-oauthtoken ${token}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ data: [fields] }),
+        signal: AbortSignal.timeout(5000),
+    });
+    const body = await response.json().catch(() => ({}));
+    const result = body.data?.[0];
+    if (!response.ok || result?.code !== 'SUCCESS') {
+        throw new Error(`Zoho insert failed: ${result?.code || response.status}`);
+    }
+    return result.action; // 'insert'
+}
+
+// Called when a breach-alert subscriber confirms their double opt-in. Unlike a
+// report purchase or an account sign-up, this must NEVER overwrite a contact
+// that already exists: the same email may already be a paying customer, whose
+// Description ("Plan de accion pagado") is the authoritative paid record. So
+// this is create-only — it checks first and writes nothing when the contact is
+// already there. Bounded and error-swallowing like the rest: a slow or down CRM
+// never blocks the confirmation page.
+export async function syncBreachSignup({ email, lang, createdAt }) {
+    if (!configured() || !email) return false;
+
+    try {
+        if (await contactExists(email)) return true; // leave the existing record intact
+        const when = createdAt ? new Date(createdAt).toISOString().slice(0, 10) : null;
+        const action = await insertContact({
+            Email: email,
+            Last_Name: nameFromEmail(email),
+            Description: describe([
+                'Alerta de filtraciones gratis',
+                `Idioma: ${langLabel(lang)}`,
+                when ? `Registro: ${when}` : null,
+            ].filter(Boolean)),
+        });
+        console.log(`Zoho breach-alert sync: ${action}`);
+        return true;
+    } catch (error) {
+        console.error('Zoho breach-alert sync failed:', error.message);
+        return false;
+    }
+}
+
 // Called from the Stripe webhook, on a real transition to paid. A
 // repeated notification returns before reaching here, so nobody is written
 // twice for one purchase.

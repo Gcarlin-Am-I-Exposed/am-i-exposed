@@ -7,7 +7,7 @@
 // Neither the token nor any address is logged.
 
 import { rateLimitOk, sbSelect, sbPatch, clientIp, makeLocalLimiter } from './_shared.js';
-import { syncSignup } from './_zoho.js';
+import { syncBreachSignup } from './_zoho.js';
 
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
@@ -107,12 +107,13 @@ export async function handleConfirm(req, res) {
         const lang = row.lang === 'en' ? 'en' : 'es';
 
         // Push the confirmed (double opt-in) free subscriber to the CRM. Only
-        // free_capture: a paid row carries the authoritative "paid" record from
-        // the Stripe webhook, and syncSignup would overwrite it with "free".
-        // syncSignup is bounded and swallows its own errors, so a slow or down
-        // CRM never blocks the confirmation page.
+        // free_capture rows reach here, and syncBreachSignup is create-only: it
+        // never overwrites an existing contact, so a paying customer's
+        // authoritative "paid" record (written by the Stripe webhook) is safe
+        // even when the same email later signs up for a free alert. Bounded and
+        // error-swallowing, so a slow or down CRM never blocks the page.
         if (row.plan === 'free_capture') {
-            await syncSignup({ email: row.email, lang, createdAt: row.created_at });
+            await syncBreachSignup({ email: row.email, lang, createdAt: row.created_at });
         }
 
         return sendPage(res, PAGES.confirmed[lang], lang);
