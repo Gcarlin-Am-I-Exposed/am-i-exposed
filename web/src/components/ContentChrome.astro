@@ -1,14 +1,13 @@
 ---
+import SiteFooter from './SiteFooter.astro';
 interface Props { lang?: string; }
 const { lang = 'en' } = Astro.props;
 const home = lang === 'es' ? '/es/' : '/';
 const es = lang === 'es';
+const footerLang = es ? 'es' : 'en';
 const t = {
   check: es ? 'Revisar mi email' : 'Check my email',
   settle: es ? 'Acuerdos' : 'Settlements',
-  dis: es
-    ? 'No somos un estudio de abogados y no presentamos reclamos por ti. No estamos afiliados al tribunal ni al administrador. El administrador decide la elegibilidad.'
-    : "We're not a law firm and we don't file claims for you. We're not affiliated with the court or the claims administrator. The administrator decides eligibility.",
 };
 ---
 <header class="head">
@@ -23,8 +22,4 @@ const t = {
 
 <slot />
 
-<footer class="foot">
-  <div class="wrap">
-    <p class="dis">{t.dis}</p>
-  </div>
-</footer>
+<SiteFooter lang={footerLang} />

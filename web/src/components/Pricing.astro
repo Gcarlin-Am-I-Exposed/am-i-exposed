@@ -5,6 +5,13 @@ const es = lang === 'es';
 const home = es ? '/es/' : '/';
 const monitorHref = es ? '/es/monitoreo/' : '/monitoring/';
 
+// Direct $5 report checkout from the guide card: the checkout API needs only
+// an email, and the plan is personalised from it server-side. Same mechanism
+// as the in-report relief button.
+const buy = es
+  ? { ph: 'tu@email.com', errEmail: 'Ingresa tu email para continuar.', payFail: 'No se pudo iniciar el pago. Inténtalo de nuevo.', loading: 'Abriendo el pago seguro…' }
+  : { ph: 'you@email.com', errEmail: 'Enter your email to continue.', payFail: "Couldn't start checkout. Please try again.", loading: 'Opening secure checkout…' };
+
 const check = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 4.5l-7 7-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const t = es
@@ -56,7 +63,15 @@ const t = es
         </ul>
         <div class="buy">
           <div class="p">{tier.price} <small>{tier.per}</small></div>
-          <a class={`btn ${tier.featured ? 'primary' : 'ghost'}`} href={i === 2 ? monitorHref : home}>{tier.cta}</a>
+          {i === 1 ? (
+            <form class="buy-report" data-report-buy data-lang={lang}>
+              <input type="email" name="email" placeholder={buy.ph} aria-label={buy.ph} required autocomplete="email" />
+              <button class="btn primary" type="submit">{tier.cta}</button>
+              <p class="buy-err" role="alert" hidden></p>
+            </form>
+          ) : (
+            <a class={`btn ${tier.featured ? 'primary' : 'ghost'}`} href={i === 2 ? monitorHref : home}>{tier.cta}</a>
+          )}
         </div>
       </div>
     ))}
@@ -71,3 +86,36 @@ const t = es
     <a class="btn primary" href={home}>{t.ctaBtn}</a>
   </div>
 </main>
+
+<script type="application/json" id="buyI18n" set:html={JSON.stringify(buy)}></script>
+
+<script>
+  // $5 report: email -> Stripe checkout, straight from the guide card.
+  const buyS = JSON.parse(document.getElementById('buyI18n')?.textContent || '{}');
+  for (const form of document.querySelectorAll('form[data-report-buy]')) {
+    const lang = (form as HTMLElement).getAttribute('data-lang') || 'en';
+    const input = form.querySelector('input[name="email"]') as HTMLInputElement;
+    const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const err = form.querySelector('.buy-err') as HTMLElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const addr = (input.value || '').trim();
+      if (!addr || !input.checkValidity()) { err.textContent = buyS.errEmail; err.hidden = false; return; }
+      err.hidden = true;
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = buyS.loading;
+      try {
+        const r = await fetch('/api/checkout?plan=report', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang, email: addr }),
+        });
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || !data.url) throw new Error((data && data.error) || buyS.payFail);
+        window.location.href = data.url;
+      } catch (e2: any) {
+        btn.disabled = false; btn.textContent = label;
+        err.textContent = (e2 && e2.message) ? e2.message : buyS.payFail; err.hidden = false;
+      }
+    });
+  }
+</script>

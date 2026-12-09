@@ -11,6 +11,7 @@ const PAIRS: { en: string; es: string }[] = [
   { en: '/monitoring/', es: '/es/monitoreo/' },
   { en: '/manage/', es: '/es/gestionar/' },
   { en: '/faq/', es: '/es/preguntas-frecuentes/' },
+  { en: '/contact/', es: '/es/contacto/' },
   { en: '/privacy/', es: '/es/privacidad/' },
   { en: '/terms/', es: '/es/terminos/' },
   { en: '/us-privacy-notice/', es: '/es/aviso-privacidad-eeuu/' },
@@ -33,10 +34,22 @@ export async function GET() {
     }
   }
 
-  // Settlements hub + the EN-only detail pages (US lawsuits).
-  parts.push(`<url><loc>${SITE}/settlements/</loc></url>`);
+  // Settlements hub + detail pages, now bilingual (EN + ES).
+  const pairAlts = (en: string, esHref: string) =>
+    `<xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/>` +
+    `<xhtml:link rel="alternate" hreflang="es" href="${SITE}${esHref}"/>` +
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/>`;
+  {
+    const alts = pairAlts('/settlements/', '/es/settlements/');
+    parts.push(`<url><loc>${SITE}/settlements/</loc>${alts}</url>`);
+    parts.push(`<url><loc>${SITE}/es/settlements/</loc>${alts}</url>`);
+  }
   for (const r of recs) {
-    parts.push(`<url><loc>${SITE}/settlements/${r.slug}/</loc></url>`);
+    const en = `/settlements/${r.slug}/`;
+    const esHref = `/es/settlements/${r.slug}/`;
+    const alts = pairAlts(en, esHref);
+    parts.push(`<url><loc>${SITE}${en}</loc>${alts}</url>`);
+    parts.push(`<url><loc>${SITE}${esHref}</loc>${alts}</url>`);
   }
 
   const xml =

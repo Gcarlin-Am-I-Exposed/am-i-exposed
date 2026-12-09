@@ -1,0 +1,11 @@
+---
+import SettlementArticle from '../../../components/SettlementArticle.astro';
+import { loadRecords } from '../../../lib/settlements';
+
+export function getStaticPaths() {
+  return loadRecords().map((rec) => ({ params: { slug: rec.slug }, props: { rec } }));
+}
+
+const { rec } = Astro.props;
+---
+<SettlementArticle rec={rec} lang="es" />

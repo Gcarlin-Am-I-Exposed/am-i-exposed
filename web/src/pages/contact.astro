@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import ContentChrome from '../components/ContentChrome.astro';
+const CONTACT = 'support@am-i-exposed.com';
+---
+<Base
+  title="Contact | Am I Exposed?"
+  description="How to reach Am I Exposed? — email us about a settlement, your subscription, your data, or anything else."
+  canonical="https://www.am-i-exposed.com/contact/"
+  lang="en"
+  ogLocale="en_US"
+>
+  <ContentChrome lang="en">
+    <main class="wrap article">
+      <h1>Contact</h1>
+      <p>Questions about a settlement, your alerts or subscription, your data, or anything
+      else? The fastest way to reach us is email:</p>
+      <p><a class="contact-email" href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+
+      <form id="contactForm" class="contact-form" novalidate>
+        <label>Your name<input name="name" type="text" autocomplete="name" /></label>
+        <label>Your email<input name="email" type="email" autocomplete="email" /></label>
+        <label>Message<textarea name="message" rows="5"></textarea></label>
+        <button class="btn primary" type="submit">Open your email app</button>
+      </form>
+      <p class="source">This opens your own email app with the message ready to send &mdash;
+      nothing is sent from this page. Am I Exposed? is run by Guillermo Carlin.</p>
+    </main>
+  </ContentChrome>
+
+  <script is:inline>
+    (function () {
+      var f = document.getElementById('contactForm');
+      if (!f) return;
+      var TO = 'support@am-i-exposed.com';
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = (f.name.value || '').trim();
+        var email = (f.email.value || '').trim();
+        var msg = (f.message.value || '').trim();
+        var body = (name ? 'Name: ' + name + '\n' : '') + (email ? 'Email: ' + email + '\n' : '') + '\n' + msg;
+        window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Contact from am-i-exposed.com') + '&body=' + encodeURIComponent(body);
+      });
+    })();
+  </script>
+</Base>

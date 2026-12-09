@@ -1,6 +1,8 @@
 ---
 import type { HomeStrings, Lang } from '../i18n/strings';
 import ScanForm from './ScanForm.astro';
+import SiteFooter from './SiteFooter.astro';
+import { loadRecords, money } from '../lib/settlements';
 
 interface Props {
   t: HomeStrings;
@@ -23,6 +25,41 @@ const items =
       ];
 
 const homeHref = lang === 'es' ? '/es/' : '/';
+
+// Direct $5 report checkout from the pricing teaser: an email is all the
+// checkout API needs (api/checkout.js), and the paid plan is personalised from
+// that email server-side. Same mechanism as the in-report relief button.
+const buy = lang === 'es'
+  ? { ph: 'tu@email.com', errEmail: 'Ingresa tu email para continuar.', payFail: 'No se pudo iniciar el pago. Inténtalo de nuevo.', loading: 'Abriendo el pago seguro…' }
+  : { ph: 'you@email.com', errEmail: 'Enter your email to continue.', payFail: "Couldn't start checkout. Please try again.", loading: 'Opening secure checkout…' };
+
+// Live figures for the open-settlements section, straight from the data so no
+// count on the page is hardcoded or stale.
+const nloc = lang === 'es' ? 'es-ES' : 'en-US';
+const settleHref = lang === 'es' ? '/es/settlements/' : '/settlements/';
+const recs = loadRecords();
+const today = new Date();
+const todayUTC = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+const isPast = (d: string | null | undefined) => {
+  const m = typeof d === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(d) : null;
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) < todayUTC : null;
+};
+const openRecs = recs.filter((r) => r.tipo === 'abierto' || (r.tipo === 'acuerdo' && isPast(r.plazo) === false));
+const openCountTxt = openRecs.length.toLocaleString(nloc);
+const totalTxt = recs.length.toLocaleString(nloc);
+// Highest payout among the OPEN settlements (this is the "open settlements"
+// section), taken from the data and linked so it is checkable.
+const maxRec = openRecs.reduce((a, b) => ((Number(b.pago) || 0) > (Number(a.pago) || 0) ? b : a), openRecs[0]);
+const maxAmt = money(maxRec?.pago) || '';
+const maxHref = `${settleHref}${maxRec?.slug}/`;
+// Four real open settlements for the chips, replacing the old placeholder names.
+const chipRecs = openRecs
+  .filter((r) => money(r.pago))
+  .sort((a, b) => (Number(b.pago) || 0) - (Number(a.pago) || 0))
+  .slice(0, 4);
+const exampleFlag = lang === 'es'
+  ? 'Ejemplo — no es tu resultado, solo muestra cómo se ve'
+  : 'Example — not your results, just how one looks';
 ---
 <header class="head">
   <div class="wrap">
@@ -55,6 +92,7 @@ const homeHref = lang === 'es' ? '/es/' : '/';
     <h2>{t.resH}</h2>
     <p class="lede">{t.resLede}</p>
 
+    <p class="example-flag">{exampleFlag}</p>
     <div class="result" role="group" aria-label={t.exLabel}>
       <div class="tophead"><svg aria-hidden="true"><use href="#m2a" /></svg><span>Am I Exposed?</span><span class="exlabel">{t.exLabel}</span></div>
       <div class="sum">
@@ -86,15 +124,14 @@ const homeHref = lang === 'es' ? '/es/' : '/';
     <h2>{t.openH}</h2>
     <p class="lede">{t.openLede}</p>
     <div class="stats">
-      <div class="stat"><div class="n">14</div><div class="l">{t.statOpen}</div></div>
-      <div class="stat"><div class="n">1,081</div><div class="l">{t.statTracked}</div></div>
-      <div class="stat"><div class="n">$5,050</div><div class="l">{t.statMax}</div></div>
+      <div class="stat"><div class="n">{openCountTxt}</div><div class="l">{t.statOpen}</div></div>
+      <div class="stat"><div class="n">{totalTxt}</div><div class="l">{t.statTracked}</div></div>
+      <div class="stat"><div class="n"><a href={maxHref}>{maxAmt}</a></div><div class="l">{t.statMax}</div></div>
     </div>
     <div class="chips">
-      <span class="pchip">Northwind Telecom <span>$40–$300</span></span>
-      <span class="pchip">Acme Health <span>$30–$2,000</span></span>
-      <span class="pchip">Bluepeak Bank <span>$15–$150</span></span>
-      <span class="pchip">Vertex Retail <span>$25–$500</span></span>
+      {chipRecs.map((r) => (
+        <a class="pchip" href={`${settleHref}${r.slug}/`}>{r.empresa} <span>{money(r.pago)}</span></a>
+      ))}
     </div>
     <div class="browse"><a class="btn ghost" href="/settlements/">{t.browse}</a></div>
   </div>
@@ -114,7 +151,11 @@ const homeHref = lang === 'es' ? '/es/' : '/';
           <li>{t.p1b}</li>
           <li>{t.p1c}</li>
         </ul>
-        <a class="btn primary" href={lang === 'es' ? '/es/precios/' : '/pricing/'}>{t.p1cta}</a>
+        <form class="buy-report" data-report-buy data-lang={lang}>
+          <input type="email" name="email" placeholder={buy.ph} aria-label={buy.ph} required autocomplete="email" />
+          <button class="btn primary" type="submit">{t.p1cta}</button>
+          <p class="buy-err" role="alert" hidden></p>
+        </form>
       </div>
       <div class="pcard feat">
         <span class="save">{t.save}</span>
@@ -131,11 +172,9 @@ const homeHref = lang === 'es' ? '/es/' : '/';
   </div>
 </section>
 
-<footer class="foot">
-  <div class="wrap">
-    <p class="dis">{t.disc}</p>
-  </div>
-</footer>
+<SiteFooter lang={lang} />
+
+<script type="application/json" id="buyI18n" set:html={JSON.stringify(buy)}></script>
 
 <script>
   // The result card above is an EXAMPLE. Its two CTAs send the visitor back to
@@ -147,6 +186,35 @@ const homeHref = lang === 'es' ? '/es/' : '/';
       email.scrollIntoView({ behavior: 'smooth', block: 'center' });
       // Focus after the scroll settles so the keyboard/caret lands correctly.
       window.setTimeout(() => email.focus({ preventScroll: true }), 420);
+    });
+  }
+
+  // $5 report: email -> Stripe checkout, straight from the pricing teaser.
+  const buyS = JSON.parse(document.getElementById('buyI18n')?.textContent || '{}');
+  for (const form of document.querySelectorAll('form[data-report-buy]')) {
+    const lang = (form as HTMLElement).getAttribute('data-lang') || 'en';
+    const input = form.querySelector('input[name="email"]') as HTMLInputElement;
+    const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const err = form.querySelector('.buy-err') as HTMLElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const addr = (input.value || '').trim();
+      if (!addr || !input.checkValidity()) { err.textContent = buyS.errEmail; err.hidden = false; return; }
+      err.hidden = true;
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = buyS.loading;
+      try {
+        const r = await fetch('/api/checkout?plan=report', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang, email: addr }),
+        });
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || !data.url) throw new Error((data && data.error) || buyS.payFail);
+        window.location.href = data.url;
+      } catch (e2: any) {
+        btn.disabled = false; btn.textContent = label;
+        err.textContent = (e2 && e2.message) ? e2.message : buyS.payFail; err.hidden = false;
+      }
     });
   }
 </script>

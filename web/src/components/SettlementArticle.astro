@@ -1,0 +1,202 @@
+---
+import Base from '../layouts/Base.astro';
+import AlertSignup from './AlertSignup.astro';
+import SiteFooter from './SiteFooter.astro';
+import { composePage, type SettlementRecord } from '../lib/settlements';
+
+interface Props {
+  rec: SettlementRecord;
+  lang?: 'en' | 'es';
+}
+const { rec, lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const p = composePage(rec, new Date(), lang);
+
+const DOM = 'https://www.am-i-exposed.com';
+const homeHref = es ? '/es/' : '/';
+const listHref = es ? '/es/settlements/' : '/settlements/';
+const alternates = [
+  { hreflang: 'en', href: `${DOM}/settlements/${p.slug}/` },
+  { hreflang: 'es', href: `${DOM}/es/settlements/${p.slug}/` },
+  { hreflang: 'x-default', href: `${DOM}/settlements/${p.slug}/` },
+];
+const ogLocale = es ? 'es_US' : 'en_US';
+
+const kind = p.abierto || p.tipo === 'acuerdo' ? 'settlement' : 'case';
+const t = es
+  ? {
+      allSettlements: 'Todos los acuerdos',
+      checkEmail: 'Revisa mi email',
+      home: 'Inicio',
+      settlements: 'Acuerdos',
+      numbers: 'Los números',
+      whoCovered: 'Quiénes estaban cubiertos',
+      whatExposed: 'Qué se expuso',
+      onRecord: 'Lo que consta',
+      whereClaim: 'Dónde reclamar',
+      commonQ: `Preguntas frecuentes sobre ${kind === 'settlement' ? 'el acuerdo' : 'el caso'} de ${p.empresa}`,
+      ctaH2: p.hibp ? '¿Tu email estuvo en esta filtración?' : 'Revisa tu propia exposición',
+      disclaimer:
+        'No somos un bufete de abogados y no presentamos reclamos por ti. No estamos afiliados al tribunal ni al administrador del acuerdo. El administrador decide la elegibilidad.',
+    }
+  : {
+      allSettlements: 'All settlements',
+      checkEmail: 'Check my email',
+      home: 'Home',
+      settlements: 'Settlements',
+      numbers: 'The numbers',
+      whoCovered: 'Who was covered',
+      whatExposed: 'What was exposed',
+      onRecord: 'What is on the record',
+      whereClaim: 'Where to claim',
+      commonQ: `Common questions about the ${p.empresa} ${kind}`,
+      ctaH2: p.hibp ? 'Was your address in this breach?' : 'Check your own exposure',
+      disclaimer:
+        "We're not a law firm and we don't file claims for you. We're not affiliated with the court or the claims administrator. The administrator decides eligibility.",
+    };
+---
+<Base
+  title={p.title}
+  description={p.desc}
+  canonical={p.url}
+  ogTitle={p.h1}
+  jsonld={p.jsonld}
+  lang={lang}
+  ogLocale={ogLocale}
+  alternates={alternates}
+>
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href={homeHref}><svg aria-hidden="true"><use href="#m2a" /></svg><span>Am I Exposed?</span></a>
+      <nav>
+        <a href={listHref}>{t.allSettlements}</a>
+        <a href={homeHref}>{t.checkEmail}</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={homeHref}>{t.home}</a> <span aria-hidden="true">›</span>
+      <a href={listHref}>{t.settlements}</a> <span aria-hidden="true">›</span>
+      <span>{p.empresa}</span>
+    </nav>
+
+    <h1>{p.h1}</h1>
+    <p class="standfirst" set:html={p.ledeHtml}></p>
+
+    {kind === 'case' && (
+      <AlertSignup lang={lang} slug={p.slug} empresa={p.empresa} variant="primary" />
+    )}
+
+    {p.facts.length > 0 && (
+      <>
+        <h2>{t.numbers}</h2>
+        <table class="facts"><tbody>
+          {p.facts.map((row) => (
+            <tr><th scope="row">{row.k}</th><td set:html={row.v}></td></tr>
+          ))}
+        </tbody></table>
+      </>
+    )}
+
+    {p.coveredHtml && (
+      <>
+        <h2>{t.whoCovered}</h2>
+        <p set:html={p.coveredHtml}></p>
+      </>
+    )}
+
+    {p.exposed.length > 0 && (
+      <>
+        <h2>{t.whatExposed}</h2>
+        <ul class="exposed">
+          {p.exposed.map((x) => <li set:html={x}></li>)}
+        </ul>
+      </>
+    )}
+
+    {p.onRecordHtml && (
+      <>
+        <h2>{t.onRecord}</h2>
+        <p set:html={p.onRecordHtml}></p>
+        {p.publishedHtml && <p set:html={p.publishedHtml}></p>}
+      </>
+    )}
+
+    <h2>{t.whereClaim}</h2>
+    <p set:html={p.claimHtml}></p>
+    <p class="source" set:html={p.sourceHtml}></p>
+
+    {p.faq.length > 0 && (
+      <>
+        <h2>{t.commonQ}</h2>
+        {p.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a}></p>
+          </>
+        ))}
+      </>
+    )}
+
+    {kind === 'settlement' && (
+      <AlertSignup lang={lang} slug={p.slug} empresa={p.empresa} variant="secondary" />
+    )}
+
+    <div class="note"><p set:html={p.caveatHtml}></p></div>
+
+    <div class="cta">
+      <h2>{t.ctaH2}</h2>
+      <p set:html={p.ctaHtml}></p>
+      <a class="btn primary" href={homeHref}>{t.checkEmail}</a>
+    </div>
+  </main>
+
+  <SiteFooter lang={lang} />
+
+  <script type="application/json" id="alertI18n" set:html={JSON.stringify({
+    en: { invalid: 'Enter a valid email.', consent: 'Please tick the box to get alerts.', loading: 'Sending…', ok: 'Check your inbox to confirm your free alert.', rate: 'Too many tries. Wait a minute.', fail: 'Something went wrong. Try again.' },
+    es: { invalid: 'Ingresa un email válido.', consent: 'Marca la casilla para recibir avisos.', loading: 'Enviando…', ok: 'Revisa tu correo para confirmar tu alerta gratis.', rate: 'Demasiados intentos. Espera un minuto.', fail: 'Algo salió mal. Inténtalo de nuevo.' },
+  }).replace(/</g, '\\u003c')} />
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('alertI18n');
+      if (!el) return;
+      var I = JSON.parse(el.textContent);
+      var RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      document.querySelectorAll('[data-alert-signup]').forEach(function (form) {
+        var emailEl = form.querySelector('.alert-email');
+        var checkEl = form.querySelector('.alert-check');
+        var statusEl = form.querySelector('.alert-status');
+        var btn = form.querySelector('.alert-btn');
+        var lang = form.getAttribute('data-lang') === 'es' ? 'es' : 'en';
+        var slug = form.getAttribute('data-slug') || '';
+        var t = I[lang];
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          statusEl.classList.remove('err', 'ok');
+          var email = (emailEl.value || '').trim();
+          if (!RE.test(email)) { statusEl.textContent = t.invalid; statusEl.classList.add('err'); emailEl.focus(); return; }
+          if (!checkEl.checked) { statusEl.textContent = t.consent; statusEl.classList.add('err'); return; }
+          btn.disabled = true;
+          statusEl.textContent = t.loading;
+          fetch('/api/monitor?op=signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, lang: lang, consent: true, slug: slug }),
+          }).then(function (r) {
+            if (r.ok) { form.reset(); statusEl.textContent = t.ok; statusEl.classList.add('ok'); return; }
+            btn.disabled = false;
+            statusEl.textContent = r.status === 429 ? t.rate : t.fail;
+            statusEl.classList.add('err');
+          }).catch(function () {
+            btn.disabled = false;
+            statusEl.textContent = t.fail;
+            statusEl.classList.add('err');
+          });
+        });
+      });
+    })();
+  </script>
+</Base>

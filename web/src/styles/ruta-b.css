@@ -110,6 +110,11 @@ a { color: var(--link); }
 /* footer */
 .foot { border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; padding-block: 28px; }
 .foot .dis { max-width: 70ch; }
+.foot .wrap { display: flex; flex-direction: column; gap: 10px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 2px 0 0; }
+.foot-links a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.foot-links a:hover { color: var(--gold-deep); text-decoration: underline; }
+.foot-copy { margin: 0; color: var(--muted); }
 
 @media (max-width: 760px) {
   .stats { grid-template-columns: 1fr; }
@@ -168,6 +173,11 @@ ul.exposed li { margin: 3px 0; }
 .pcard .feats svg { flex: none; margin-top: 3px; color: var(--money); }
 .pcard .buy { margin-top: auto; }
 .pcard .buy .btn { width: 100%; margin-top: 4px; }
+.buy-report { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.buy-report input[type="email"] { width: 100%; border: 1px solid var(--rule); background: var(--surface); border-radius: var(--pill); padding: 0 18px; min-height: 52px; font: 16px var(--font-ui); color: var(--ink); }
+.buy-report input[type="email"]:focus { outline: 3px solid var(--gold-deep); outline-offset: 2px; border-color: var(--gold-deep); }
+.buy-report .btn { width: 100%; }
+.buy-report .buy-err { margin: 0; font-size: 13px; color: var(--alert); }
 .plan-fine { color: var(--muted); font-size: 13px; margin-top: 18px; max-width: 70ch; }
 @media (max-width: 860px) { .price3 { grid-template-columns: 1fr; } }
 
@@ -283,3 +293,34 @@ ul.exposed li { margin: 3px 0; }
 
 /* monitoring: settlement line first + bold */
 .monitor-card .feats li.lead span { font-weight: 700; }
+
+/* settlement alert capture (free breach-alert signup) */
+.alert-box { border: 1px solid var(--rule); background: var(--surface); border-radius: 14px; padding: 18px 18px 16px; margin: 22px 0; }
+.alert-box.primary { border-color: var(--gold-deep); background: radial-gradient(130% 100% at 0% 0%, #fffaf2 0%, var(--surface) 70%); }
+.alert-title { font-family: var(--font-ui); font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 0 12px; }
+.alert-box.primary .alert-title { font-size: 20px; }
+.alert-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.alert-email { flex: 1; min-width: 0; border: 1px solid var(--rule); background: var(--surface); border-radius: var(--pill); padding: 0 18px; min-height: 52px; font: 16px var(--font-ui); color: var(--ink); }
+.alert-email:focus { outline: 3px solid var(--gold-deep); outline-offset: 2px; border-color: var(--gold-deep); }
+.alert-btn { min-height: 52px; }
+.alert-consent { display: flex; gap: 9px; align-items: flex-start; margin: 11px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; cursor: pointer; }
+.alert-consent input { margin-top: 3px; flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--gold-deep); }
+.alert-status { margin: 10px 0 0; font-size: 13px; min-height: 1em; }
+.alert-status.err { color: var(--alert); }
+.alert-status.ok { color: var(--gold-deep); font-weight: 600; }
+@media (max-width: 520px) { .alert-row { flex-direction: column; } .alert-btn { width: 100%; } }
+
+/* contact page */
+.contact-email { font-weight: 700; font-size: 18px; }
+.contact-form { display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 20px 0; }
+.contact-form label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 14px; }
+.contact-form input, .contact-form textarea { border: 1px solid var(--rule); background: var(--surface); border-radius: 10px; padding: 10px 14px; font: 16px var(--font-ui); color: var(--ink); }
+.contact-form input:focus, .contact-form textarea:focus { outline: 3px solid var(--gold-deep); outline-offset: 2px; border-color: var(--gold-deep); }
+.contact-form .btn { align-self: flex-start; }
+
+/* example flag + verifiable figures */
+.example-flag { display: inline-block; font: 700 12px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--gold-deep); background: #fff6e8; border: 1px solid var(--gold-deep); border-radius: var(--pill); padding: 5px 12px; margin: 0 0 12px; }
+a.pchip { text-decoration: none; }
+a.pchip:hover { border-color: var(--gold-deep); }
+.stat .n a { color: inherit; text-decoration: none; border-bottom: 2px solid var(--gold-deep); }
+.stat .n a:hover { color: var(--gold-deep); }
