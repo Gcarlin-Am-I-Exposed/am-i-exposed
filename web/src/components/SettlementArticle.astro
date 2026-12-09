@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import AlertSignup from './AlertSignup.astro';
+import SiteFooter from './SiteFooter.astro';
 import { composePage, type SettlementRecord } from '../lib/settlements';
 
 interface Props {
@@ -152,11 +153,7 @@ const t = es
     </div>
   </main>
 
-  <footer class="foot">
-    <div class="wrap">
-      <p class="dis">{t.disclaimer}</p>
-    </div>
-  </footer>
+  <SiteFooter lang={lang} />
 
   <script type="application/json" id="alertI18n" set:html={JSON.stringify({
     en: { invalid: 'Enter a valid email.', consent: 'Please tick the box to get alerts.', loading: 'Sending…', ok: 'Check your inbox to confirm your free alert.', rate: 'Too many tries. Wait a minute.', fail: 'Something went wrong. Try again.' },

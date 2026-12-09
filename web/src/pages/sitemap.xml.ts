@@ -11,6 +11,7 @@ const PAIRS: { en: string; es: string }[] = [
   { en: '/monitoring/', es: '/es/monitoreo/' },
   { en: '/manage/', es: '/es/gestionar/' },
   { en: '/faq/', es: '/es/preguntas-frecuentes/' },
+  { en: '/contact/', es: '/es/contacto/' },
   { en: '/privacy/', es: '/es/privacidad/' },
   { en: '/terms/', es: '/es/terminos/' },
   { en: '/us-privacy-notice/', es: '/es/aviso-privacidad-eeuu/' },

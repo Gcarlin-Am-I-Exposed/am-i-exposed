@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import SiteFooter from './SiteFooter.astro';
 import { loadRecords, money, fechaLarga } from '../lib/settlements';
 
 interface Props {
@@ -152,9 +153,5 @@ const t = es
     ))}
   </main>
 
-  <footer class="foot">
-    <div class="wrap">
-      <p class="dis">{t.disclaimer}</p>
-    </div>
-  </footer>
+  <SiteFooter lang={lang} />
 </Base>

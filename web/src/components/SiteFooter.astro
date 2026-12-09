@@ -1,0 +1,30 @@
+---
+// Shared site footer: owner, contact and legal links on every public page.
+// The disclaimer text matches the one each view carried before, so no page
+// loses it. Dropped into ContentChrome, Home, SettlementArticle and
+// SettlementsIndex, which between them wrap every public page.
+interface Props {
+  lang?: 'en' | 'es';
+}
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const CONTACT = 'support@am-i-exposed.com';
+const L = es
+  ? { privacy: '/es/privacidad/', terms: '/es/terminos/', contact: '/es/contacto/', pLabel: 'Privacidad', tLabel: 'Términos', cLabel: 'Contacto', nav: 'Pie de página' }
+  : { privacy: '/privacy/', terms: '/terms/', contact: '/contact/', pLabel: 'Privacy', tLabel: 'Terms', cLabel: 'Contact', nav: 'Footer' };
+const dis = es
+  ? 'No somos un estudio de abogados y no presentamos reclamos por ti. No estamos afiliados al tribunal ni al administrador. El administrador decide la elegibilidad.'
+  : "We're not a law firm and we don't file claims for you. We're not affiliated with the court or the claims administrator. The administrator decides eligibility.";
+---
+<footer class="foot">
+  <div class="wrap">
+    <p class="dis">{dis}</p>
+    <nav class="foot-links" aria-label={L.nav}>
+      <a href={L.privacy}>{L.pLabel}</a>
+      <a href={L.terms}>{L.tLabel}</a>
+      <a href={L.contact}>{L.cLabel}</a>
+      <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+    </nav>
+    <p class="foot-copy">© 2026 Guillermo Carlin</p>
+  </div>
+</footer>

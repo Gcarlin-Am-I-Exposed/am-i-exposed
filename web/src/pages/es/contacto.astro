@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import ContentChrome from '../../components/ContentChrome.astro';
+const CONTACT = 'support@am-i-exposed.com';
+---
+<Base
+  title="Contacto | ¿Estoy expuesto?"
+  description="Cómo contactar a ¿Estoy expuesto? — escríbenos sobre un acuerdo, tus alertas o suscripción, tus datos o cualquier otra cosa."
+  canonical="https://www.am-i-exposed.com/es/contacto/"
+  lang="es"
+  ogLocale="es_US"
+>
+  <ContentChrome lang="es">
+    <main class="wrap article">
+      <h1>Contacto</h1>
+      <p>¿Dudas sobre un acuerdo, tus alertas o suscripción, tus datos o cualquier otra cosa?
+      La forma más rápida de contactarnos es por correo:</p>
+      <p><a class="contact-email" href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+
+      <form id="contactForm" class="contact-form" novalidate>
+        <label>Tu nombre<input name="name" type="text" autocomplete="name" /></label>
+        <label>Tu correo<input name="email" type="email" autocomplete="email" /></label>
+        <label>Mensaje<textarea name="message" rows="5"></textarea></label>
+        <button class="btn primary" type="submit">Abrir tu app de correo</button>
+      </form>
+      <p class="source">Esto abre tu propia app de correo con el mensaje listo para enviar
+      &mdash; no se envía nada desde esta página. ¿Estoy expuesto? es un proyecto de Guillermo
+      Carlin.</p>
+    </main>
+  </ContentChrome>
+
+  <script is:inline>
+    (function () {
+      var f = document.getElementById('contactForm');
+      if (!f) return;
+      var TO = 'support@am-i-exposed.com';
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = (f.name.value || '').trim();
+        var email = (f.email.value || '').trim();
+        var msg = (f.message.value || '').trim();
+        var body = (name ? 'Nombre: ' + name + '\n' : '') + (email ? 'Correo: ' + email + '\n' : '') + '\n' + msg;
+        window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Contacto desde am-i-exposed.com') + '&body=' + encodeURIComponent(body);
+      });
+    })();
+  </script>
+</Base>
