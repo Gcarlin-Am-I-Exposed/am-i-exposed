@@ -100,6 +100,49 @@ export function fechaLarga(d: string | null | undefined): string {
   });
 }
 
+// Short date for <title> tags, e.g. "Jan 15, 2027".
+export function fechaCorta(d: string | null | undefined): string {
+  if (!d) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+  if (!m) return '';
+  const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (isNaN(dt.getTime())) return '';
+  return dt.toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  });
+}
+
+// Drop trailing legal-entity suffixes (Llc, Inc, Corp, P A ...) so a long
+// company name can fit a title. Only touches the tail, never the core name.
+function abreviarEmpresa(emp: string): string {
+  let e = emp;
+  for (let i = 0; i < 3; i++) {
+    const n = e.replace(
+      /[ ,]+(P\.?\s?A\.?|P\.?L\.?L\.?C\.?|L\.?L\.?C\.?|L\.?L\.?P\.?|P\.?C\.?|Inc\.?|Corp\.?|Co\.?|Ltd\.?|Llc|Llp|Pllc)$/i,
+      '',
+    ).trim();
+    if (n === e) break;
+    e = n;
+  }
+  return e;
+}
+
+// Fit a page <title> into 60 chars. Build it as {company}{resto} + optional
+// {tail}. Shrink in this order so the company name is cut last: drop the tail,
+// then strip the company's legal suffix, then truncate the company at a word
+// boundary. The result is always <= 60.
+function ajustarTitulo(emp: string, resto: string, tail: string): string {
+  if ((emp + resto + tail).length <= 60) return emp + resto + tail;
+  if ((emp + resto).length <= 60) return emp + resto;
+  const abbr = abreviarEmpresa(emp);
+  if ((abbr + resto).length <= 60) return abbr + resto;
+  const maxEmp = Math.max(1, 60 - resto.length - 1);
+  let cut = abbr.slice(0, maxEmp);
+  const word = cut.replace(/\s+\S*$/, '').trim();
+  cut = word.length >= 4 ? word : cut.trim();
+  return cut + '…' + resto;
+}
+
 function plazoPasado(plazo: string | null | undefined, today: Date): boolean | null {
   if (!plazo) return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(plazo);
@@ -141,28 +184,48 @@ export function composePage(p: SettlementRecord, today = new Date()): Settlement
   const pago = money(p.pago);
   const pasado = plazoPasado(p.plazo, today);
 
-  // title + h1
-  let h1: string, title: string;
+  // h1 (unchanged in this task)
+  let h1: string;
   if (esAbierto) {
     const asunto = p.filtracion ? 'data breach' : 'class action';
     h1 = `${emp} ${asunto} settlement: how to claim`;
-    title = `${emp} ${asunto} settlement claim | Am I Exposed?`;
   } else if (esAcuerdo) {
     h1 = `${emp} data breach settlement`;
-    title = `${emp} data breach settlement | Am I Exposed?`;
   } else {
     h1 = `${emp} data breach lawsuit`;
-    title = `${emp} data breach lawsuit | Am I Exposed?`;
   }
 
-  // description (facts, not adjectives)
-  const d: string[] = [];
-  if (pago) d.push(`Paid up to ${pago} per person`);
-  else if (fondo) d.push(`A ${fondo} fund`);
-  if (p.plazo) d.push((pasado ? 'claims closed ' : 'claims close ') + fechaLarga(p.plazo));
-  if (d.length === 0) d.push('A data breach lawsuit against ' + emp);
-  let desc = d.join('. ') + '. Who was covered, what was exposed, and where the official claim site is.';
-  desc = desc.slice(0, 300);
+  // <title> + meta description: conversion-first and data-driven.
+  //  - a live claim leads with the money and the deadline;
+  //  - a closed settlement pivots to the free check instead of announcing the
+  //    deadline passed (that killed the click on half the catalog);
+  //  - a lawsuit with no settlement yet offers the free alert.
+  // Kept to <=60 / <=155 chars, site name dropped (Google already shows it).
+  // Every value comes from the record; nothing is invented. <h1> is untouched.
+  const asunto = p.filtracion === false ? 'class action' : 'data breach';
+  const fechaT = fechaCorta(p.plazo);
+  const claimable = esAbierto || (esAcuerdo && pasado === false && !!p.plazo);
+  let title: string, desc: string;
+  if (claimable && pago && fechaT) {
+    title = ajustarTitulo(emp, ` settlement: up to ${pago}`, ` · Claim by ${fechaT}`);
+    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form. Deadline ${fechaT}.`;
+  } else if (claimable && pago) {
+    title = ajustarTitulo(emp, ` settlement: up to ${pago}`, ' · How to claim');
+    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form.`;
+  } else if (claimable && fechaT) {
+    title = ajustarTitulo(emp, ' settlement', ` · Claim by ${fechaT}`);
+    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form. Deadline ${fechaT}.`;
+  } else if (claimable) {
+    title = ajustarTitulo(emp, ' settlement', ' · How to claim');
+    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form.`;
+  } else if (esAcuerdo) {
+    title = ajustarTitulo(emp, ` ${asunto} settlement`, ' · who qualified');
+    desc = 'This claim window closed. Check in seconds if your email is in a breach that still pays — free.';
+  } else {
+    title = ajustarTitulo(emp, ` ${asunto} lawsuit`, ': status & what leaked');
+    desc = 'No payout yet. Check if your email was exposed and get a free alert the day a settlement opens.';
+  }
+  if (desc.length > 155) desc = desc.slice(0, 155).replace(/\s+\S*$/, '').trim();
 
   // pasado_txt
   let pasadoTxt = '';
