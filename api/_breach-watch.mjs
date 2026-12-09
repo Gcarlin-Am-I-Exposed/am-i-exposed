@@ -103,13 +103,18 @@ export async function processSubscribers({ subscribers, hibpLookup, sendWelcome,
 // one is asked to confirm again, and every other state is left alone so a
 // repeat signup can never reset a subscriber. The endpoint attaches the
 // confirm token.
-export function planSignup(existingRow, { email, lang }) {
+export function planSignup(existingRow, { email, lang, sourceSlug = null, consentAt = null }) {
     const cleanLang = lang === 'en' ? 'en' : 'es';
+    const slug = typeof sourceSlug === 'string' && sourceSlug ? sourceSlug : null;
+    const consent = consentAt || null;
     if (!existingRow) {
-        return { action: 'insert', row: { email, lang: cleanLang, status: 'pending', plan: 'free_capture' } };
+        return { action: 'insert', row: { email, lang: cleanLang, status: 'pending', plan: 'free_capture', source_slug: slug, consent_at: consent } };
     }
     if (existingRow.status === 'unsubscribed' || existingRow.status === 'pending') {
-        return { action: 'reconfirm', patch: { status: 'pending', lang: cleanLang } };
+        const patch = { status: 'pending', lang: cleanLang };
+        if (consent) patch.consent_at = consent;
+        if (slug) patch.source_slug = slug;
+        return { action: 'reconfirm', patch };
     }
     return { action: 'noop' };
 }

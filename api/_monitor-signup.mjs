@@ -82,6 +82,12 @@ export async function handleSignup(req, res) {
 
     const lang = body?.lang === 'en' ? 'en' : 'es';
 
+    // Where the signup came from (settlement slug). Stored as-is only when it
+    // matches the settlement slug shape; anything else is dropped, never stored.
+    const rawSlug = body?.slug;
+    const sourceSlug = (typeof rawSlug === 'string' && /^[a-z0-9-]{1,120}$/.test(rawSlug)) ? rawSlug : null;
+    const consentAt = new Date().toISOString();
+
     try {
         const sel = await sbSelect(`breach_watch?email=eq.${encodeURIComponent(email)}&select=id,status,confirm_sent_at`);
         if (!sel.ok) {
@@ -89,7 +95,7 @@ export async function handleSignup(req, res) {
         }
 
         const row = sel.rows?.[0] || null;
-        const plan = planSignup(row, { email, lang });
+        const plan = planSignup(row, { email, lang, sourceSlug, consentAt });
         const base = publicBaseUrl(req);
 
         // Sends the confirm mail. A throw counts as a failed send: the row is

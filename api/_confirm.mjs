@@ -7,6 +7,7 @@
 // Neither the token nor any address is logged.
 
 import { rateLimitOk, sbSelect, sbPatch, clientIp, makeLocalLimiter } from './_shared.js';
+import { syncSignup } from './_zoho.js';
 
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
@@ -83,7 +84,7 @@ export async function handleConfirm(req, res) {
 
     try {
         const sel = await sbSelect(
-            `breach_watch?confirm_token=eq.${encodeURIComponent(token)}&status=eq.pending&select=id,lang`
+            `breach_watch?confirm_token=eq.${encodeURIComponent(token)}&status=eq.pending&select=id,lang,email,plan,created_at`
         );
         if (!sel.ok) {
             return res.status(500).json({ error: 'Service unavailable' });
@@ -104,6 +105,16 @@ export async function handleConfirm(req, res) {
         }
 
         const lang = row.lang === 'en' ? 'en' : 'es';
+
+        // Push the confirmed (double opt-in) free subscriber to the CRM. Only
+        // free_capture: a paid row carries the authoritative "paid" record from
+        // the Stripe webhook, and syncSignup would overwrite it with "free".
+        // syncSignup is bounded and swallows its own errors, so a slow or down
+        // CRM never blocks the confirmation page.
+        if (row.plan === 'free_capture') {
+            await syncSignup({ email: row.email, lang, createdAt: row.created_at });
+        }
+
         return sendPage(res, PAGES.confirmed[lang], lang);
     } catch (error) {
         // Name only: the token must not reach a log.

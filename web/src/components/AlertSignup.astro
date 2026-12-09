@@ -1,0 +1,39 @@
+---
+// Free breach-alert capture, posted to /api/monitor?op=signup (double opt-in).
+// variant 'primary' sits above the fold on lawsuit pages (no settlement yet);
+// 'secondary' sits lower on settlement pages. The handler script lives once in
+// SettlementArticle and binds every [data-alert-signup] on the page.
+interface Props {
+  lang?: 'en' | 'es';
+  slug: string;
+  empresa: string;
+  variant?: 'primary' | 'secondary';
+}
+const { lang = 'en', slug, empresa, variant = 'secondary' } = Astro.props;
+const es = lang === 'es';
+
+const title =
+  variant === 'primary'
+    ? (es
+        ? `Recibe una alerta gratis cuando se abra el acuerdo de ${empresa}`
+        : `Get a free alert when the ${empresa} settlement opens`)
+    : (es
+        ? 'Recibe avisos de nuevos acuerdos que coincidan con tu email'
+        : 'Get alerts for new settlements that match your email');
+const ph = es ? 'tu@email.com' : 'you@email.com';
+const btn = es ? 'Avísame' : 'Alert me';
+const consent = es
+  ? 'Quiero recibir avisos sobre este caso y acuerdos similares. Puedes darte de baja cuando quieras.'
+  : 'Email me about this case and similar settlements. Unsubscribe anytime.';
+---
+<section class={`alert-box ${variant}`}>
+  <form class="alert-signup" data-alert-signup data-slug={slug} data-lang={lang} novalidate>
+    <h2 class="alert-title">{title}</h2>
+    <div class="alert-row">
+      <input type="email" name="email" class="alert-email" placeholder={ph} aria-label={ph} autocomplete="email" />
+      <button type="submit" class="btn primary alert-btn">{btn}</button>
+    </div>
+    <label class="alert-consent"><input type="checkbox" class="alert-check" /> <span>{consent}</span></label>
+    <p class="alert-status" role="status" aria-live="polite"></p>
+  </form>
+</section>

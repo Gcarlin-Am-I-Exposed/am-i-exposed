@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import AlertSignup from './AlertSignup.astro';
 import { composePage, type SettlementRecord } from '../lib/settlements';
 
 interface Props {
@@ -83,6 +84,10 @@ const t = es
     <h1>{p.h1}</h1>
     <p class="standfirst" set:html={p.ledeHtml}></p>
 
+    {kind === 'case' && (
+      <AlertSignup lang={lang} slug={p.slug} empresa={p.empresa} variant="primary" />
+    )}
+
     {p.facts.length > 0 && (
       <>
         <h2>{t.numbers}</h2>
@@ -134,6 +139,10 @@ const t = es
       </>
     )}
 
+    {kind === 'settlement' && (
+      <AlertSignup lang={lang} slug={p.slug} empresa={p.empresa} variant="secondary" />
+    )}
+
     <div class="note"><p set:html={p.caveatHtml}></p></div>
 
     <div class="cta">
@@ -148,4 +157,49 @@ const t = es
       <p class="dis">{t.disclaimer}</p>
     </div>
   </footer>
+
+  <script type="application/json" id="alertI18n" set:html={JSON.stringify({
+    en: { invalid: 'Enter a valid email.', consent: 'Please tick the box to get alerts.', loading: 'Sending…', ok: 'Check your inbox to confirm your free alert.', rate: 'Too many tries. Wait a minute.', fail: 'Something went wrong. Try again.' },
+    es: { invalid: 'Ingresa un email válido.', consent: 'Marca la casilla para recibir avisos.', loading: 'Enviando…', ok: 'Revisa tu correo para confirmar tu alerta gratis.', rate: 'Demasiados intentos. Espera un minuto.', fail: 'Algo salió mal. Inténtalo de nuevo.' },
+  }).replace(/</g, '\\u003c')} />
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('alertI18n');
+      if (!el) return;
+      var I = JSON.parse(el.textContent);
+      var RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      document.querySelectorAll('[data-alert-signup]').forEach(function (form) {
+        var emailEl = form.querySelector('.alert-email');
+        var checkEl = form.querySelector('.alert-check');
+        var statusEl = form.querySelector('.alert-status');
+        var btn = form.querySelector('.alert-btn');
+        var lang = form.getAttribute('data-lang') === 'es' ? 'es' : 'en';
+        var slug = form.getAttribute('data-slug') || '';
+        var t = I[lang];
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          statusEl.classList.remove('err', 'ok');
+          var email = (emailEl.value || '').trim();
+          if (!RE.test(email)) { statusEl.textContent = t.invalid; statusEl.classList.add('err'); emailEl.focus(); return; }
+          if (!checkEl.checked) { statusEl.textContent = t.consent; statusEl.classList.add('err'); return; }
+          btn.disabled = true;
+          statusEl.textContent = t.loading;
+          fetch('/api/monitor?op=signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, lang: lang, consent: true, slug: slug }),
+          }).then(function (r) {
+            if (r.ok) { form.reset(); statusEl.textContent = t.ok; statusEl.classList.add('ok'); return; }
+            btn.disabled = false;
+            statusEl.textContent = r.status === 429 ? t.rate : t.fail;
+            statusEl.classList.add('err');
+          }).catch(function () {
+            btn.disabled = false;
+            statusEl.textContent = t.fail;
+            statusEl.classList.add('err');
+          });
+        });
+      });
+    })();
+  </script>
 </Base>

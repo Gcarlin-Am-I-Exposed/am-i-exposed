@@ -113,6 +113,23 @@ test('planSignup asks a pending row to reconfirm (endpoint throttles)', () => {
   assert.equal(p.patch.status, 'pending');
 });
 
+test('planSignup stores source_slug and consent_at on insert when provided', () => {
+  const p = planSignup(null, { email: 'a@b.com', lang: 'es', sourceSlug: 'yahoo', consentAt: '2026-12-09T00:00:00.000Z' });
+  assert.equal(p.row.source_slug, 'yahoo');
+  assert.equal(p.row.consent_at, '2026-12-09T00:00:00.000Z');
+});
+test('planSignup inserts null source_slug/consent_at when omitted', () => {
+  const p = planSignup(null, { email: 'a@b.com', lang: 'es' });
+  assert.equal(p.row.source_slug, null);
+  assert.equal(p.row.consent_at, null);
+});
+test('planSignup carries source_slug and consent_at into a reconfirm patch', () => {
+  const p = planSignup({ id: 5, status: 'unsubscribed' }, { email: 'a@b.com', lang: 'en', sourceSlug: 'target', consentAt: '2026-12-09T00:00:00.000Z' });
+  assert.equal(p.action, 'reconfirm');
+  assert.equal(p.patch.source_slug, 'target');
+  assert.equal(p.patch.consent_at, '2026-12-09T00:00:00.000Z');
+});
+
 for (const status of ['active', 'paused']) {
   test(`planSignup is a noop for a ${status} row`, () => {
     assert.deepEqual(planSignup({ id: 5, status }, { email: 'a@b.com', lang: 'es' }), { action: 'noop' });
