@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadRecords, money, fechaLarga } from '../lib/settlements';
+
+interface Props {
+  lang?: 'en' | 'es';
+}
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const nloc = es ? 'es-ES' : 'en-US';
+
+const DOM = 'https://www.am-i-exposed.com';
+const homeHref = es ? '/es/' : '/';
+const base = es ? '/es' : '';
+const alternates = [
+  { hreflang: 'en', href: `${DOM}/settlements/` },
+  { hreflang: 'es', href: `${DOM}/es/settlements/` },
+  { hreflang: 'x-default', href: `${DOM}/settlements/` },
+];
+const ogLocale = es ? 'es_US' : 'en_US';
+
+const recs = loadRecords();
+const today = new Date();
+const todayUTC = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+
+function isoPast(d: string | null): boolean | null {
+  if (!d) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+  if (!m) return null;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3]) < todayUTC;
+}
+
+const chips = es
+  ? { settled: 'Resuelto', open: 'Abierto para reclamar', closed: 'Reclamos cerrados', none: 'Aún sin acuerdo' }
+  : { settled: 'Settled', open: 'Open to claim', closed: 'Claims closed', none: 'No settlement yet' };
+
+interface Row {
+  name: string; slug: string; amount: string; when: string; chip: string; chipCls: string;
+}
+const rows: Row[] = recs.map((r) => {
+  const past = isoPast(r.plazo);
+  const open = r.tipo === 'abierto' || (r.tipo === 'acuerdo' && past === false);
+  const mp = money(r.pago), mf = money(r.fondo);
+  const amount = mp ? (es ? `${mp}/persona` : `${mp}/person`) : (mf ? (es ? `fondo ${mf}` : `${mf} fund`) : '');
+  let chip = chips.settled, chipCls = 'chk';
+  if (r.tipo === 'abierto' || (r.tipo === 'acuerdo' && past === false)) { chip = chips.open; chipCls = 'ok'; }
+  else if (r.tipo === 'acuerdo' && past === true) { chip = chips.closed; chipCls = 'chk'; }
+  else if (r.tipo !== 'acuerdo') { chip = chips.none; chipCls = 'chk'; }
+  const when = r.plazo
+    ? (es ? `${past ? 'Cerró' : 'Cierra'} ${fechaLarga(r.plazo, lang)}` : `${past ? 'Closed' : 'Closes'} ${fechaLarga(r.plazo)}`)
+    : '';
+  return { name: r.empresa, slug: r.slug, amount, when, chip, chipCls, _open: open } as Row & { _open: boolean };
+});
+
+const openCount = rows.filter((r: any) => r._open).length;
+const total = rows.length;
+
+function bucket(name: string): string {
+  const c = (name[0] || '#').toUpperCase();
+  return /[A-Z]/.test(c) ? c : '#';
+}
+const groups: Record<string, Row[]> = {};
+for (const r of rows) {
+  const b = bucket(r.name);
+  (groups[b] ||= []).push(r);
+}
+const letters = Object.keys(groups).sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
+for (const l of letters) groups[l].sort((a, b) => a.name.localeCompare(b.name));
+
+const openTxt = openCount.toLocaleString(nloc);
+const totalTxt = total.toLocaleString(nloc);
+const title = es
+  ? 'Acuerdos por filtración de datos que puedes reclamar | Am I Exposed?'
+  : 'Open data breach settlements you can claim | Am I Exposed?';
+const desc = es
+  ? `Monitoreamos ${totalTxt} acuerdos y demandas por filtración de datos — ${openTxt} abiertos para reclamar ahora mismo. Busca una empresa con la que hayas tratado y mira cuánto están pagando.`
+  : `We track ${totalTxt} data breach settlements and lawsuits — ${openCount} open to claim right now. Find a company you've dealt with and see what they're paying.`;
+
+const t = es
+  ? {
+      checkEmail: 'Revisa mi email',
+      eyebrow: 'Acuerdos abiertos',
+      h1: 'Los acuerdos que las empresas están pagando ahora mismo.',
+      lede: `Monitoreamos ${totalTxt} acuerdos y demandas por filtración de datos, ${openTxt} de ellos abiertos para reclamar hoy. Los enlaces de reclamo son siempre gratis — nunca cobramos por presentar uno.`,
+      statOpen: 'abiertos para reclamar ahora',
+      statTotal: 'acuerdos monitoreados',
+      statFree: 'gratis, sin cuenta',
+      jump: 'Ir a la letra',
+      disclaimer:
+        'No somos un bufete de abogados y no presentamos reclamos por ti. No estamos afiliados al tribunal ni al administrador del acuerdo. El administrador decide la elegibilidad.',
+    }
+  : {
+      checkEmail: 'Check my email',
+      eyebrow: 'Open settlements',
+      h1: 'The settlements companies are paying right now.',
+      lede: `We track ${totalTxt} data breach settlements and lawsuits, ${openCount} of them open to claim today. Claim links are always free — we never charge to file.`,
+      statOpen: 'open to claim now',
+      statTotal: 'settlements tracked',
+      statFree: 'free, no account',
+      jump: 'Jump to letter',
+      disclaimer:
+        "We're not a law firm and we don't file claims for you. We're not affiliated with the court or the claims administrator. The administrator decides eligibility.",
+    };
+---
+<Base
+  title={title}
+  description={desc}
+  canonical={`${DOM}${base}/settlements/`}
+  lang={lang}
+  ogLocale={ogLocale}
+  alternates={alternates}
+>
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href={homeHref}><svg aria-hidden="true"><use href="#m2a" /></svg><span>Am I Exposed?</span></a>
+      <nav>
+        <a href={homeHref}>{t.checkEmail}</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="settle-head full">
+    <div class="wrap">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.h1}</h1>
+      <p class="lede">{t.lede}</p>
+      <div class="stats" style="max-width:640px">
+        <div class="stat"><div class="n">{openTxt}</div><div class="l">{t.statOpen}</div></div>
+        <div class="stat"><div class="n">{totalTxt}</div><div class="l">{t.statTotal}</div></div>
+        <div class="stat"><div class="n"><a class="btn primary" href={homeHref} style="font-size:15px">{t.checkEmail}</a></div><div class="l">{t.statFree}</div></div>
+      </div>
+      <nav class="letters" aria-label={t.jump}>
+        {letters.map((l) => <a href={`#l-${l === '#' ? '0' : l}`}>{l}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  <main class="wrap">
+    {letters.map((l) => (
+      <section class="settle-sec" id={`l-${l === '#' ? '0' : l}`}>
+        <h2>{l}</h2>
+        <ul class="settle-list">
+          {groups[l].map((r) => (
+            <li>
+              <a class="co" href={`${base}/settlements/${r.slug}/`}>{r.name}</a>
+              {r.amount && <span class="amt">{r.amount}</span>}
+              <span class="st"><span class={`chip ${r.chipCls}`}>{r.chip}</span>{r.when && <span>{r.when}</span>}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p class="dis">{t.disclaimer}</p>
+    </div>
+  </footer>
+</Base>

@@ -5,6 +5,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Lang } from '../i18n/strings';
 
 const DOM = 'https://www.am-i-exposed.com';
 
@@ -89,25 +90,25 @@ export function money(n: number | null | undefined): string | null {
   return '$' + n.toLocaleString('en-US');
 }
 
-export function fechaLarga(d: string | null | undefined): string {
+export function fechaLarga(d: string | null | undefined, lang: Lang = 'en'): string {
   if (!d) return '';
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
   if (!m) return d;
   const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   if (isNaN(dt.getTime())) return d;
-  return dt.toLocaleDateString('en-US', {
+  return dt.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
     month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
 }
 
 // Short date for <title> tags, e.g. "Jan 15, 2027".
-export function fechaCorta(d: string | null | undefined): string {
+export function fechaCorta(d: string | null | undefined, lang: Lang = 'en'): string {
   if (!d) return '';
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
   if (!m) return '';
   const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   if (isNaN(dt.getTime())) return '';
-  return dt.toLocaleDateString('en-US', {
+  return dt.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-US', {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
 }
@@ -175,24 +176,29 @@ export function loadRecords(): SettlementRecord[] {
 }
 
 // ---- the port of render() ----
-export function composePage(p: SettlementRecord, today = new Date()): SettlementPage {
+export function composePage(p: SettlementRecord, today = new Date(), lang: Lang = 'en'): SettlementPage {
+  const es = lang === 'es';
   const emp = p.empresa;
   const esAbierto = p.tipo === 'abierto';
   const esAcuerdo = p.tipo === 'acuerdo' || esAbierto;
-  const url = `${DOM}/settlements/${p.slug}/`;
+  const url = `${DOM}${es ? '/es' : ''}/settlements/${p.slug}/`;
   const fondo = money(p.fondo);
   const pago = money(p.pago);
   const pasado = plazoPasado(p.plazo, today);
 
-  // h1 (unchanged in this task)
+  // h1
   let h1: string;
   if (esAbierto) {
     const asunto = p.filtracion ? 'data breach' : 'class action';
-    h1 = `${emp} ${asunto} settlement: how to claim`;
+    h1 = es
+      ? (p.filtracion
+          ? `Acuerdo por la filtración de datos de ${emp}: cómo reclamar`
+          : `Acuerdo de la demanda colectiva contra ${emp}: cómo reclamar`)
+      : `${emp} ${asunto} settlement: how to claim`;
   } else if (esAcuerdo) {
-    h1 = `${emp} data breach settlement`;
+    h1 = es ? `Acuerdo por la filtración de datos de ${emp}` : `${emp} data breach settlement`;
   } else {
-    h1 = `${emp} data breach lawsuit`;
+    h1 = es ? `Demanda por la filtración de datos de ${emp}` : `${emp} data breach lawsuit`;
   }
 
   // <title> + meta description: conversion-first and data-driven.
@@ -203,69 +209,108 @@ export function composePage(p: SettlementRecord, today = new Date()): Settlement
   // Kept to <=60 / <=155 chars, site name dropped (Google already shows it).
   // Every value comes from the record; nothing is invented. <h1> is untouched.
   const asunto = p.filtracion === false ? 'class action' : 'data breach';
-  const fechaT = fechaCorta(p.plazo);
+  const acuerdoEs = p.filtracion === false ? 'acuerdo de demanda colectiva' : 'acuerdo por filtración de datos';
+  const demandaEs = p.filtracion === false ? 'demanda colectiva' : 'demanda por filtración de datos';
+  const fechaT = fechaCorta(p.plazo, lang);
   const claimable = esAbierto || (esAcuerdo && pasado === false && !!p.plazo);
+  const descLiveEn = (f: string) => `See if your email was in the ${emp} breach in seconds. Free link to the official claim form.${f ? ` Deadline ${f}.` : ''}`;
+  const descLiveEs = (f: string) => `Revisa en segundos si tu email estuvo en la filtración de ${emp}. Enlace gratis al formulario oficial.${f ? ` Cierra el ${f}.` : ''}`;
   let title: string, desc: string;
   if (claimable && pago && fechaT) {
-    title = ajustarTitulo(emp, ` settlement: up to ${pago}`, ` · Claim by ${fechaT}`);
-    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form. Deadline ${fechaT}.`;
+    title = es
+      ? ajustarTitulo(emp, `: acuerdo hasta ${pago}`, ` · reclama antes del ${fechaT}`)
+      : ajustarTitulo(emp, ` settlement: up to ${pago}`, ` · Claim by ${fechaT}`);
+    desc = es ? descLiveEs(fechaT) : descLiveEn(fechaT);
   } else if (claimable && pago) {
-    title = ajustarTitulo(emp, ` settlement: up to ${pago}`, ' · How to claim');
-    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form.`;
+    title = es
+      ? ajustarTitulo(emp, `: acuerdo hasta ${pago}`, ' · cómo reclamar')
+      : ajustarTitulo(emp, ` settlement: up to ${pago}`, ' · How to claim');
+    desc = es ? descLiveEs('') : descLiveEn('');
   } else if (claimable && fechaT) {
-    title = ajustarTitulo(emp, ' settlement', ` · Claim by ${fechaT}`);
-    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form. Deadline ${fechaT}.`;
+    title = es
+      ? ajustarTitulo(emp, ': acuerdo', ` · reclama antes del ${fechaT}`)
+      : ajustarTitulo(emp, ' settlement', ` · Claim by ${fechaT}`);
+    desc = es ? descLiveEs(fechaT) : descLiveEn(fechaT);
   } else if (claimable) {
-    title = ajustarTitulo(emp, ' settlement', ' · How to claim');
-    desc = `See if your email was in the ${emp} breach in seconds. Free link to the official claim form.`;
+    title = es
+      ? ajustarTitulo(emp, ': acuerdo', ' · cómo reclamar')
+      : ajustarTitulo(emp, ' settlement', ' · How to claim');
+    desc = es ? descLiveEs('') : descLiveEn('');
   } else if (esAcuerdo) {
-    title = ajustarTitulo(emp, ` ${asunto} settlement`, ' · who qualified');
-    desc = 'This claim window closed. Check in seconds if your email is in a breach that still pays — free.';
+    title = es
+      ? ajustarTitulo(emp, `: ${acuerdoEs}`, ' · quién calificó')
+      : ajustarTitulo(emp, ` ${asunto} settlement`, ' · who qualified');
+    desc = es
+      ? 'El plazo de reclamo cerró. Revisa en segundos si tu email está en una filtración que aún paga — gratis.'
+      : 'This claim window closed. Check in seconds if your email is in a breach that still pays — free.';
   } else {
-    title = ajustarTitulo(emp, ` ${asunto} lawsuit`, ': status & what leaked');
-    desc = 'No payout yet. Check if your email was exposed and get a free alert the day a settlement opens.';
+    title = es
+      ? ajustarTitulo(emp, `: ${demandaEs}`, ': estado y qué se filtró')
+      : ajustarTitulo(emp, ` ${asunto} lawsuit`, ': status & what leaked');
+    desc = es
+      ? 'Aún no hay pago. Revisa si tu email quedó expuesto y recibe una alerta gratis cuando se abra un acuerdo.'
+      : 'No payout yet. Check if your email was exposed and get a free alert the day a settlement opens.';
   }
   if (desc.length > 155) desc = desc.slice(0, 155).replace(/\s+\S*$/, '').trim();
 
   // pasado_txt
   let pasadoTxt = '';
   if (pasado === true) {
-    pasadoTxt = ` The claim window <strong>closed on ${esc(fechaLarga(p.plazo))}</strong>, so this one can no longer be claimed &mdash; but new settlements open all the time, and some are paying out right now. The free check tells you in seconds whether your email is in a breach that still pays.`;
+    pasadoTxt = es
+      ? ` El plazo de reclamo <strong>cerró el ${esc(fechaLarga(p.plazo, lang))}</strong>, así que este ya no se puede reclamar &mdash; pero constantemente se abren nuevos acuerdos, y algunos están pagando ahora mismo. La revisión gratis te dice en segundos si tu email está en una filtración que aún paga.`
+      : ` The claim window <strong>closed on ${esc(fechaLarga(p.plazo))}</strong>, so this one can no longer be claimed &mdash; but new settlements open all the time, and some are paying out right now. The free check tells you in seconds whether your email is in a breach that still pays.`;
   } else if (pasado === false) {
-    pasadoTxt = ` Claims are accepted until <strong>${esc(fechaLarga(p.plazo))}</strong>.`;
+    pasadoTxt = es
+      ? ` Se aceptan reclamos hasta el <strong>${esc(fechaLarga(p.plazo, lang))}</strong>.`
+      : ` Claims are accepted until <strong>${esc(fechaLarga(p.plazo))}</strong>.`;
   }
 
   // lede
   let lede: string;
   if (esAbierto) {
-    const cuanto = pago
-      ? `up to <strong>${esc(pago)} per person</strong>`
-      : (fondo ? `a <strong>${esc(fondo)}</strong> fund` : 'compensation');
-    const cierra = p.plazo
-      ? `Claims close <strong>${esc(fechaLarga(p.plazo))}</strong>.`
-      : 'No closing date has been published yet.';
-    const sinPrueba = (p.comprobante || '').startsWith('n') ? ' No proof of purchase is required.' : '';
-    lede = `${esc(emp)} is paying ${cuanto}, and the claim window is <strong>still open</strong>. ${cierra}${sinPrueba}`;
+    const cuanto = es
+      ? (pago ? `hasta <strong>${esc(pago)} por persona</strong>` : (fondo ? `un fondo de <strong>${esc(fondo)}</strong>` : 'una compensación'))
+      : (pago ? `up to <strong>${esc(pago)} per person</strong>` : (fondo ? `a <strong>${esc(fondo)}</strong> fund` : 'compensation'));
+    const cierra = es
+      ? (p.plazo ? `El plazo cierra el <strong>${esc(fechaLarga(p.plazo, lang))}</strong>.` : 'Aún no se ha publicado una fecha de cierre.')
+      : (p.plazo ? `Claims close <strong>${esc(fechaLarga(p.plazo))}</strong>.` : 'No closing date has been published yet.');
+    const sinPrueba = (p.comprobante || '').startsWith('n')
+      ? (es ? ' No se exige comprobante de compra.' : ' No proof of purchase is required.')
+      : '';
+    lede = es
+      ? `${esc(emp)} está pagando ${cuanto}, y el plazo de reclamo sigue <strong>abierto</strong>. ${cierra}${sinPrueba}`
+      : `${esc(emp)} is paying ${cuanto}, and the claim window is <strong>still open</strong>. ${cierra}${sinPrueba}`;
   } else if (esAcuerdo) {
-    if (pago && fondo) lede = `${esc(emp)} settled a data breach claim for ${esc(fondo)}, with up to <strong>${esc(pago)} per person</strong>.${pasadoTxt}`;
-    else if (pago) lede = `${esc(emp)} settled a data breach claim that paid up to <strong>${esc(pago)} per person</strong>.${pasadoTxt}`;
-    else if (fondo) lede = `${esc(emp)} settled a data breach claim for <strong>${esc(fondo)}</strong>.${pasadoTxt}`;
-    else lede = `${esc(emp)} settled a data breach claim.${pasadoTxt}`;
+    if (es) {
+      if (pago && fondo) lede = `${esc(emp)} resolvió un reclamo por filtración de datos por ${esc(fondo)}, con hasta <strong>${esc(pago)} por persona</strong>.${pasadoTxt}`;
+      else if (pago) lede = `${esc(emp)} resolvió un reclamo por filtración de datos que pagó hasta <strong>${esc(pago)} por persona</strong>.${pasadoTxt}`;
+      else if (fondo) lede = `${esc(emp)} resolvió un reclamo por filtración de datos por <strong>${esc(fondo)}</strong>.${pasadoTxt}`;
+      else lede = `${esc(emp)} resolvió un reclamo por filtración de datos.${pasadoTxt}`;
+    } else {
+      if (pago && fondo) lede = `${esc(emp)} settled a data breach claim for ${esc(fondo)}, with up to <strong>${esc(pago)} per person</strong>.${pasadoTxt}`;
+      else if (pago) lede = `${esc(emp)} settled a data breach claim that paid up to <strong>${esc(pago)} per person</strong>.${pasadoTxt}`;
+      else if (fondo) lede = `${esc(emp)} settled a data breach claim for <strong>${esc(fondo)}</strong>.${pasadoTxt}`;
+      else lede = `${esc(emp)} settled a data breach claim.${pasadoTxt}`;
+    }
   } else {
     const vivo = p.tipo === 'investigacion abierta';
-    const cuando = p.fecha ? ` after the breach reported in ${esc(p.fecha)}` : '';
-    lede = `Lawyers are ${vivo ? 'currently investigating' : 'pursuing'} claims against ${esc(emp)}${cuando}. No settlement has been announced, so there is nothing to claim yet.`;
+    const cuando = es
+      ? (p.fecha ? ` tras la filtración reportada en ${esc(p.fecha)}` : '')
+      : (p.fecha ? ` after the breach reported in ${esc(p.fecha)}` : '');
+    lede = es
+      ? `Hay abogados ${vivo ? 'investigando' : 'presentando'} reclamos contra ${esc(emp)}${cuando}. Aún no se ha anunciado un acuerdo, así que todavía no hay nada que reclamar.`
+      : `Lawyers are ${vivo ? 'currently investigating' : 'pursuing'} claims against ${esc(emp)}${cuando}. No settlement has been announced, so there is nothing to claim yet.`;
   }
 
   // facts table
   const facts: FactRow[] = [];
-  if (fondo) facts.push({ k: 'Settlement fund', v: esc(fondo) });
-  if (pago) facts.push({ k: 'Maximum per person', v: esc(pago) });
-  if (p.premio) facts.push({ k: 'What it covered', v: esc(collapse(p.premio)) });
-  if (p.plazo) facts.push({ k: pasado ? 'Claim deadline (passed)' : 'Claim deadline', v: esc(fechaLarga(p.plazo)) });
-  if (p.audiencia) facts.push({ k: 'Final approval hearing', v: esc(fechaLarga(p.audiencia)) });
-  if (p.caso) facts.push({ k: 'Case', v: esc(collapse(p.caso).slice(0, 160)) });
-  if (p.estado_sede) facts.push({ k: 'Filed in', v: esc(p.estado_sede) });
+  if (fondo) facts.push({ k: es ? 'Fondo del acuerdo' : 'Settlement fund', v: esc(fondo) });
+  if (pago) facts.push({ k: es ? 'Máximo por persona' : 'Maximum per person', v: esc(pago) });
+  if (p.premio) facts.push({ k: es ? 'Qué cubría' : 'What it covered', v: esc(collapse(p.premio)) });
+  if (p.plazo) facts.push({ k: es ? (pasado ? 'Fecha límite (vencida)' : 'Fecha límite') : (pasado ? 'Claim deadline (passed)' : 'Claim deadline'), v: esc(fechaLarga(p.plazo, lang)) });
+  if (p.audiencia) facts.push({ k: es ? 'Audiencia de aprobación final' : 'Final approval hearing', v: esc(fechaLarga(p.audiencia, lang)) });
+  if (p.caso) facts.push({ k: es ? 'Caso' : 'Case', v: esc(collapse(p.caso).slice(0, 160)) });
+  if (p.estado_sede) facts.push({ k: es ? 'Presentado en' : 'Filed in', v: esc(p.estado_sede) });
 
   // who was covered
   const coveredHtml = p.elegible ? esc(collapse(p.elegible)) : null;
@@ -282,102 +327,130 @@ export function composePage(p: SettlementRecord, today = new Date()): Settlement
 
   // what is on the record
   const hechos: string[] = [];
-  if (p.fecha) hechos.push(`The incident is recorded as ${esc(p.fecha)}`);
+  if (p.fecha) hechos.push(es ? `El incidente está registrado como ${esc(p.fecha)}` : `The incident is recorded as ${esc(p.fecha)}`);
   if (p.afectados != null) {
     const n = Number(p.afectados);
-    if (Number.isFinite(n) && n > 0) hechos.push(`about ${n.toLocaleString('en-US')} people were affected`);
+    if (Number.isFinite(n) && n > 0) hechos.push(es ? `unas ${n.toLocaleString('es-ES')} personas se vieron afectadas` : `about ${n.toLocaleString('en-US')} people were affected`);
   }
-  if (p.estado_sede) hechos.push(`the company is based in ${esc(p.estado_sede)}`);
+  if (p.estado_sede) hechos.push(es ? `la empresa tiene su sede en ${esc(p.estado_sede)}` : `the company is based in ${esc(p.estado_sede)}`);
   const nEst = (p.estados_notificados || []).length;
-  if (p.nacional) hechos.push('the breach was reported nationally');
-  else if (nEst) hechos.push(`notice went to attorneys general in ${nEst} ${nEst === 1 ? 'state' : 'states'}`);
+  if (p.nacional) hechos.push(es ? 'la filtración se reportó a nivel nacional' : 'the breach was reported nationally');
+  else if (nEst) hechos.push(es ? `se notificó a los fiscales generales de ${nEst} ${nEst === 1 ? 'estado' : 'estados'}` : `notice went to attorneys general in ${nEst} ${nEst === 1 ? 'state' : 'states'}`);
   let onRecordHtml: string | null = null;
   if (hechos.length) {
+    const y = es ? ', y ' : ', and ';
     let frase: string;
-    if (hechos.length > 2) frase = hechos.slice(0, -1).join(', ') + ', and ' + hechos[hechos.length - 1];
-    else frase = hechos[0] + (hechos.length > 1 ? ', and ' + hechos[hechos.length - 1] : '');
+    if (hechos.length > 2) frase = hechos.slice(0, -1).join(', ') + y + hechos[hechos.length - 1];
+    else frase = hechos[0] + (hechos.length > 1 ? y + hechos[hechos.length - 1] : '');
     onRecordHtml = `${frase}.`;
   }
 
   // published line
   let publishedHtml: string | null = null;
   if (p.publicado) {
-    const estadoTxt = ({
-      'investigacion abierta': 'Lawyers were still taking claims at that point.',
-      'acuerdo': 'A settlement followed.',
-      'demanda presentada': 'A complaint had been filed.',
-    } as Record<string, string>)[p.tipo] || '';
-    publishedHtml = `The case was first listed on ${esc(p.publicado)}. ${estadoTxt}`;
+    const estadoTxt = (es
+      ? {
+          'investigacion abierta': 'En ese momento los abogados aún aceptaban reclamos.',
+          'acuerdo': 'Después se llegó a un acuerdo.',
+          'demanda presentada': 'Ya se había presentado una demanda.',
+        }
+      : {
+          'investigacion abierta': 'Lawyers were still taking claims at that point.',
+          'acuerdo': 'A settlement followed.',
+          'demanda presentada': 'A complaint had been filed.',
+        })[p.tipo] || '';
+    publishedHtml = es
+      ? `El caso se publicó por primera vez el ${esc(p.publicado)}. ${estadoTxt}`
+      : `The case was first listed on ${esc(p.publicado)}. ${estadoTxt}`;
   }
 
   // where to claim
   const href = safeUrl(p.claim_href);
   const sitio = p.claim_display || '';
+  const link = (h: string, t: string) => `<a href="${esc(h)}" rel="nofollow noopener">${esc(t)}</a>`;
   let claimHtml: string;
   if (href) {
     if (esAbierto) {
-      claimHtml = `File at <a href="${esc(href)}" rel="nofollow noopener">${esc(sitio)}</a>, the site run by the administrator the court appointed. That is the only place a claim counts, it is free, and nobody should ever charge you to file one.`;
+      claimHtml = es
+        ? `Reclama en ${link(href, sitio)}, el sitio que administra la persona designada por el tribunal. Es el único lugar donde un reclamo cuenta, es gratis, y nadie debería cobrarte por presentarlo.`
+        : `File at ${link(href, sitio)}, the site run by the administrator the court appointed. That is the only place a claim counts, it is free, and nobody should ever charge you to file one.`;
     } else if (pasado === true) {
-      claimHtml = `The administrator&rsquo;s site is <a href="${esc(href)}" rel="nofollow noopener">${esc(sitio)}</a>. The window is closed, so it is there for the record, not to file.`;
+      claimHtml = es
+        ? `El sitio del administrador es ${link(href, sitio)}. El plazo está cerrado, así que está ahí para referencia, no para presentar un reclamo.`
+        : `The administrator&rsquo;s site is ${link(href, sitio)}. The window is closed, so it is there for the record, not to file.`;
     } else {
-      claimHtml = `Claims go through the court-appointed administrator, at <a href="${esc(href)}" rel="nofollow noopener">${esc(sitio)}</a>. That is the only place a claim counts. Nobody should ever charge you to file one.`;
+      claimHtml = es
+        ? `Los reclamos se tramitan a través del administrador designado por el tribunal, en ${link(href, sitio)}. Es el único lugar donde un reclamo cuenta. Nadie debería cobrarte por presentarlo.`
+        : `Claims go through the court-appointed administrator, at ${link(href, sitio)}. That is the only place a claim counts. Nobody should ever charge you to file one.`;
     }
   } else {
-    claimHtml = 'We do not have an administrator&rsquo;s site on record for this one. The case page below is the primary source we used, and any claim site would be named there.';
+    claimHtml = es
+      ? 'No tenemos registrado un sitio del administrador para este caso. La página del caso de abajo es la fuente principal que usamos, y cualquier sitio de reclamo se nombraría ahí.'
+      : 'We do not have an administrator&rsquo;s site on record for this one. The case page below is the primary source we used, and any claim site would be named there.';
   }
   const fuenteHref = safeUrl(p.fuente);
-  const sourceHtml = `Source: ${fuenteHref ? `<a href="${esc(fuenteHref)}" rel="nofollow noopener">${esc(p.fuente_nombre)}</a>` : esc(p.fuente_nombre)}` +
+  const sourceHtml = `${es ? 'Fuente' : 'Source'}: ${fuenteHref ? `<a href="${esc(fuenteHref)}" rel="nofollow noopener">${esc(p.fuente_nombre)}</a>` : esc(p.fuente_nombre)}` +
     (p.fuente_cao && safeUrl(p.fuente_cao) ? ` &middot; <a href="${esc(p.fuente_cao)}" rel="nofollow noopener">ClassAction.org</a>` : '');
 
   // FAQ
+  const fl = esc(fechaLarga(p.plazo, lang));
   const faq: FaqItem[] = [];
   if (esAbierto) {
-    if (p.plazo && pasado === false) faq.push({ q: `Is the ${emp} settlement still open?`, a: `Yes. Claims are open until <strong>${esc(fechaLarga(p.plazo))}</strong>.` });
-    else if (pasado === true) faq.push({ q: `Can you still claim the ${emp} settlement?`, a: `No. The claim window closed on <strong>${esc(fechaLarga(p.plazo))}</strong>.` });
-    else faq.push({ q: `Is the ${emp} settlement still open?`, a: 'Yes, the claim window is open.' });
+    if (p.plazo && pasado === false) faq.push(es ? { q: `¿El acuerdo de ${emp} sigue abierto?`, a: `Sí. Los reclamos están abiertos hasta el <strong>${fl}</strong>.` } : { q: `Is the ${emp} settlement still open?`, a: `Yes. Claims are open until <strong>${fl}</strong>.` });
+    else if (pasado === true) faq.push(es ? { q: `¿Todavía puedes reclamar el acuerdo de ${emp}?`, a: `No. El plazo de reclamo cerró el <strong>${fl}</strong>.` } : { q: `Can you still claim the ${emp} settlement?`, a: `No. The claim window closed on <strong>${fl}</strong>.` });
+    else faq.push(es ? { q: `¿El acuerdo de ${emp} sigue abierto?`, a: 'Sí, el plazo de reclamo está abierto.' } : { q: `Is the ${emp} settlement still open?`, a: 'Yes, the claim window is open.' });
   } else if (esAcuerdo) {
-    if (pasado === true) faq.push({ q: `Can you still claim the ${emp} settlement?`, a: `No. The claim window closed on <strong>${esc(fechaLarga(p.plazo))}</strong>.` });
-    else if (p.plazo && pasado === false) faq.push({ q: `Is the ${emp} settlement still open?`, a: `Yes. Claims are accepted until <strong>${esc(fechaLarga(p.plazo))}</strong>.` });
-    else faq.push({ q: `What was the ${emp} data breach settlement?`, a: `${esc(emp)} settled a data breach claim. The amount and the official claim site are listed above.` });
+    if (pasado === true) faq.push(es ? { q: `¿Todavía puedes reclamar el acuerdo de ${emp}?`, a: `No. El plazo de reclamo cerró el <strong>${fl}</strong>.` } : { q: `Can you still claim the ${emp} settlement?`, a: `No. The claim window closed on <strong>${fl}</strong>.` });
+    else if (p.plazo && pasado === false) faq.push(es ? { q: `¿El acuerdo de ${emp} sigue abierto?`, a: `Sí. Se aceptan reclamos hasta el <strong>${fl}</strong>.` } : { q: `Is the ${emp} settlement still open?`, a: `Yes. Claims are accepted until <strong>${fl}</strong>.` });
+    else faq.push(es ? { q: `¿Qué fue el acuerdo por filtración de datos de ${emp}?`, a: `${esc(emp)} resolvió un reclamo por filtración de datos. El monto y el sitio oficial de reclamo están más arriba.` } : { q: `What was the ${emp} data breach settlement?`, a: `${esc(emp)} settled a data breach claim. The amount and the official claim site are listed above.` });
   } else {
-    faq.push({ q: `Can you claim money from the ${emp} case yet?`, a: 'Not yet. No settlement has been announced, so there is nothing to claim. This is the stage at which it is worth knowing your data is involved, so you are not surprised by a notice letter later.' });
+    faq.push(es ? { q: `¿Ya puedes reclamar dinero del caso de ${emp}?`, a: 'Todavía no. No se ha anunciado un acuerdo, así que no hay nada que reclamar. Esta es la etapa en la que conviene saber que tus datos están involucrados, para que una carta de notificación no te tome por sorpresa más adelante.' } : { q: `Can you claim money from the ${emp} case yet?`, a: 'Not yet. No settlement has been announced, so there is nothing to claim. This is the stage at which it is worth knowing your data is involved, so you are not surprised by a notice letter later.' });
   }
   if (pago) {
-    let aMonto = `Up to <strong>${esc(pago)} per person</strong>.`;
-    if (fondo) aMonto += ` The total settlement fund was ${esc(fondo)}.`;
-    faq.push({ q: `How much can you get from the ${emp} settlement?`, a: aMonto });
+    let aMonto = es ? `Hasta <strong>${esc(pago)} por persona</strong>.` : `Up to <strong>${esc(pago)} per person</strong>.`;
+    if (fondo) aMonto += es ? ` El fondo total del acuerdo fue de ${esc(fondo)}.` : ` The total settlement fund was ${esc(fondo)}.`;
+    faq.push({ q: es ? `¿Cuánto puedes recibir del acuerdo de ${emp}?` : `How much can you get from the ${emp} settlement?`, a: aMonto });
   } else if (fondo) {
-    faq.push({ q: `How much was the ${emp} settlement?`, a: `A <strong>${esc(fondo)}</strong> fund.` });
+    faq.push({ q: es ? `¿De cuánto fue el acuerdo de ${emp}?` : `How much was the ${emp} settlement?`, a: es ? `Un fondo de <strong>${esc(fondo)}</strong>.` : `A <strong>${esc(fondo)}</strong> fund.` });
   }
   if (exposed.length) {
-    faq.push({ q: `What information did the ${emp} breach expose?`, a: exposed.slice(0, 8).join(', ') + '.' });
+    faq.push({ q: es ? `¿Qué información expuso la filtración de ${emp}?` : `What information did the ${emp} breach expose?`, a: exposed.slice(0, 8).join(', ') + '.' });
   }
   if (href && pasado !== true) {
-    faq.push({ q: `Where do you file a ${emp} claim?`, a: `On the court-appointed administrator&rsquo;s official site, <a href="${esc(href)}" rel="nofollow noopener">${esc(sitio)}</a>. It is the only place a claim counts, and filing is always free.` });
+    faq.push({ q: es ? `¿Dónde se presenta un reclamo de ${emp}?` : `Where do you file a ${emp} claim?`, a: es ? `En el sitio oficial del administrador designado por el tribunal, ${link(href, sitio)}. Es el único lugar donde un reclamo cuenta, y presentarlo siempre es gratis.` : `On the court-appointed administrator&rsquo;s official site, ${link(href, sitio)}. It is the only place a claim counts, and filing is always free.` });
   }
 
-  const caveatHtml = 'Being in the breach is not the same as being in the class. Class membership usually turns on having received the company&rsquo;s own notice letter, and only the settlement administrator can confirm it. We are not lawyers, we take no fee from any claim, and we never file on anyone&rsquo;s behalf.';
+  const caveatHtml = es
+    ? 'Estar en la filtración no es lo mismo que ser parte de la demanda colectiva. La pertenencia a la clase suele depender de haber recibido la carta de notificación de la propia empresa, y solo el administrador del acuerdo puede confirmarlo. No somos abogados, no cobramos nada por ningún reclamo, y nunca presentamos un reclamo en nombre de nadie.'
+    : 'Being in the breach is not the same as being in the class. Class membership usually turns on having received the company&rsquo;s own notice letter, and only the settlement administrator can confirm it. We are not lawyers, we take no fee from any claim, and we never file on anyone&rsquo;s behalf.';
 
   // CTA bridge to the free check
   let ctaHtml: string;
   if (p.hibp) {
     const n = Number(p.hibp.cuentas);
-    ctaHtml = `This one is in the breach data we check against: ${Number.isFinite(n) ? n.toLocaleString('en-US') : '?'} accounts. The check is free, takes seconds, needs no account, and we do not store your address.`;
+    const nTxt = Number.isFinite(n) ? n.toLocaleString(es ? 'es-ES' : 'en-US') : '?';
+    ctaHtml = es
+      ? `Este caso está en los datos de filtraciones que revisamos: ${nTxt} cuentas. La revisión es gratis, toma segundos, no requiere cuenta, y no guardamos el email que revisas.`
+      : `This one is in the breach data we check against: ${nTxt} accounts. The check is free, takes seconds, needs no account, and we do not store your address.`;
   } else {
-    ctaHtml = 'Free, no account, and we do not store your address. If a company that leaked your data ends up paying, that is how you find out in time.';
+    ctaHtml = es
+      ? 'Gratis, sin cuenta, y no guardamos el email que revisas. Si una empresa que filtró tus datos termina pagando, así te enteras a tiempo.'
+      : 'Free, no account, and we do not store your address. If a company that leaked your data ends up paying, that is how you find out in time.';
   }
 
   // JSON-LD
+  const base = `${DOM}${es ? '/es' : ''}`;
+  const listUrl = `${base}/settlements/`;
   const graph: unknown[] = [
     {
-      '@type': 'Article', headline: h1, description: desc, inLanguage: 'en',
+      '@type': 'Article', headline: h1, description: desc, inLanguage: es ? 'es' : 'en',
       url, mainEntityOfPage: url, about: { '@type': 'Organization', name: emp },
-      isPartOf: { '@type': 'CollectionPage', name: 'Data breach settlements', url: `${DOM}/settlements/` },
+      isPartOf: { '@type': 'CollectionPage', name: es ? 'Acuerdos por filtración de datos' : 'Data breach settlements', url: listUrl },
     },
     {
       '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: DOM + '/' },
-        { '@type': 'ListItem', position: 2, name: 'Settlements', item: `${DOM}/settlements/` },
+        { '@type': 'ListItem', position: 1, name: es ? 'Inicio' : 'Home', item: base + '/' },
+        { '@type': 'ListItem', position: 2, name: es ? 'Acuerdos' : 'Settlements', item: listUrl },
         { '@type': 'ListItem', position: 3, name: emp, item: url },
       ],
     },
