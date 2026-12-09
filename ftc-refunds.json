@@ -1,6 +1,6 @@
 {
   "source": "https://www.ftc.gov/enforcement/refunds",
-  "generated": "2026-12-08T15:56:12Z",
+  "generated": "2026-12-09T19:37:30Z",
   "count": 76,
   "programs": [
     {
@@ -274,15 +274,6 @@
       "phone": "1-844-804-3922"
     },
     {
-      "name": "National Landmark Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/national-landmark-refunds",
-      "products": null,
-      "date": "May 2026",
-      "date_sort": "2026-05",
-      "administrator": "Simpluris",
-      "phone": "1-844-804-5497"
-    },
-    {
       "name": "Coulter Motor Company Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/coulter-motor-company-settlement",
       "products": null,
@@ -290,6 +281,15 @@
       "date_sort": "2026-05",
       "administrator": "JND Legal Administration",
       "phone": "1-866-910-0913"
+    },
+    {
+      "name": "National Landmark Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/national-landmark-refunds",
+      "products": null,
+      "date": "May 2026",
+      "date_sort": "2026-05",
+      "administrator": "Simpluris",
+      "phone": "1-844-804-5497"
     },
     {
       "name": "SuperGoodDeals.com Refunds",
@@ -580,15 +580,6 @@
       "phone": "1-833-472-1996"
     },
     {
-      "name": "Warrior Trading Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/warrior-trading-refunds",
-      "products": null,
-      "date": "November 2024",
-      "date_sort": "2024-11",
-      "administrator": "JND Legal Administration",
-      "phone": "1-844-633-0694"
-    },
-    {
       "name": "MyScore Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/myscore-refunds",
       "products": null,
@@ -596,6 +587,15 @@
       "date_sort": "2024-11",
       "administrator": "Simpluris",
       "phone": "1-844-804-5464"
+    },
+    {
+      "name": "Warrior Trading Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/warrior-trading-refunds",
+      "products": null,
+      "date": "November 2024",
+      "date_sort": "2024-11",
+      "administrator": "JND Legal Administration",
+      "phone": "1-844-633-0694"
     },
     {
       "name": "Rejuvica Refunds",
