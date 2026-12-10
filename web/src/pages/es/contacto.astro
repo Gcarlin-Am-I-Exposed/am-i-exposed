@@ -29,19 +29,5 @@ const CONTACT = 'support@am-i-exposed.com';
     </main>
   </ContentChrome>
 
-  <script is:inline>
-    (function () {
-      var f = document.getElementById('contactForm');
-      if (!f) return;
-      var TO = 'support@am-i-exposed.com';
-      f.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var name = (f.name.value || '').trim();
-        var email = (f.email.value || '').trim();
-        var msg = (f.message.value || '').trim();
-        var body = (name ? 'Nombre: ' + name + '\n' : '') + (email ? 'Correo: ' + email + '\n' : '') + '\n' + msg;
-        window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Contacto desde am-i-exposed.com') + '&body=' + encodeURIComponent(body);
-      });
-    })();
-  </script>
+  <script type="module" src="/js/contact-mailto.js"></script>
 </Base>
