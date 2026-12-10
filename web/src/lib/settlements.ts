@@ -56,6 +56,7 @@ export interface SettlementPage {
   onRecordHtml: string | null;
   publishedHtml: string | null;
   claimHtml: string;
+  esRealHtml: string | null;
   sourceHtml: string;
   faq: FaqItem[];
   caveatHtml: string;
@@ -449,6 +450,52 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
     faq.push({ q: es ? `¿Dónde se presenta un reclamo de ${emp}?` : `Where do you file a ${emp} claim?`, a: es ? `En el sitio oficial del administrador designado por el tribunal, ${link(href, sitio)}. Es el único lugar donde un reclamo cuenta, y presentarlo siempre es gratis.` : `On the court-appointed administrator&rsquo;s official site, ${link(href, sitio)}. It is the only place a claim counts, and filing is always free.` });
   }
 
+  // "Is it real?" — for the people who get a check or a letter and search
+  // whether it is legit. Only built when we have an official administrator site
+  // to point them to; every claim comes from the record above.
+  let esRealHtml: string | null = null;
+  if (href) {
+    const sitTxt = esc(sitio);
+    let answer: string;
+    if (pasado === true) {
+      answer = es
+        ? `Sí, el acuerdo por filtración de datos de <strong>${esc(emp)}</strong> fue real, y el sitio oficial del administrador fue ${link(href, sitio)}. El plazo de reclamo cerró el <strong>${fl}</strong>, así que cualquier carta, correo o mensaje que ahora te diga que &ldquo;reclames tu acuerdo de ${esc(emp)}&rdquo; y te pida pagar una tarifa o dar datos bancarios es una estafa.`
+        : `Yes &mdash; the <strong>${esc(emp)}</strong> data breach settlement was real, and the official administrator site was ${link(href, sitio)}. The claim window closed on <strong>${fl}</strong>, so any letter, email, or text now telling you to &ldquo;claim your ${esc(emp)} settlement&rdquo; and pay a fee or share bank details is a scam.`;
+    } else if ((esAbierto || esAcuerdo) && p.plazo && pasado === false) {
+      answer = es
+        ? `Sí, el acuerdo por filtración de datos de <strong>${esc(emp)}</strong> es real. El sitio oficial de reclamo es ${link(href, sitio)}, y los reclamos están abiertos hasta el <strong>${fl}</strong>. Presentarlo es gratis, y ningún administrador real te cobra ni te pide dinero para entregarte un pago.`
+        : `Yes &mdash; the <strong>${esc(emp)}</strong> data breach settlement is real. The official claim site is ${link(href, sitio)}, and claims are open until <strong>${fl}</strong>. Filing is free, and no real administrator ever charges you or asks for money to release a payout.`;
+    } else {
+      answer = es
+        ? `Sí, el acuerdo por filtración de datos de <strong>${esc(emp)}</strong> es real. El sitio oficial de reclamo es ${link(href, sitio)}. Es el único lugar donde un reclamo cuenta, presentarlo es gratis, y ningún administrador real te pide dinero para entregarte un pago.`
+        : `Yes &mdash; the <strong>${esc(emp)}</strong> data breach settlement is real. The official claim site is ${link(href, sitio)}. That is the only place a claim counts, filing is free, and no real administrator ever asks you to pay to receive a payout.`;
+    }
+    const warns = es
+      ? [
+          'Un administrador real nunca te pide pagar para recibir tu dinero.',
+          'Nunca te piden tu número de Seguro Social completo ni tu banca en línea por correo o mensaje.',
+          `El único sitio oficial de este caso es <strong>${sitTxt}</strong>. Si una carta, correo o mensaje te manda a otro lado, trátalo como una estafa.`,
+        ]
+      : [
+          'A real administrator never asks you to pay a fee to receive your money.',
+          'They never ask for your full Social Security number or bank login by email or text.',
+          `The only official site for this case is <strong>${sitTxt}</strong>. If a letter, email, or text points anywhere else, treat it as a scam.`,
+        ];
+    esRealHtml = `<p>${answer}</p><ul class="exposed">${warns.map((w) => `<li>${w}</li>`).join('')}</ul>`;
+
+    // Lead the FAQ (and the FAQ schema) with the "is it real" question.
+    const aReal = es
+      ? (pasado === true
+          ? `Sí. Fue un acuerdo real supervisado por un tribunal; el sitio oficial fue ${sitTxt}. El plazo ya cerró, así que cualquiera que ahora te pida pagar para reclamarlo está haciendo una estafa.`
+          : `Sí. Es un acuerdo real supervisado por un tribunal, y el sitio oficial de reclamo es ${sitTxt}. Presentarlo siempre es gratis; cualquiera que te pida pagar para reclamar está haciendo una estafa.`)
+      : (pasado === true
+          ? `Yes. It was a real court-supervised settlement; the official site was ${sitTxt}. The window has closed, so anyone now asking you to pay to claim it is running a scam.`
+          : `Yes. It is a real court-supervised settlement, and the official claim site is ${sitTxt}. Filing is always free; anyone asking you to pay to claim it is running a scam.`);
+    faq.unshift(es
+      ? { q: `¿Es real el acuerdo por filtración de datos de ${emp}?`, a: aReal }
+      : { q: `Is the ${emp} data breach settlement real?`, a: aReal });
+  }
+
   const caveatHtml = es
     ? 'Estar en la filtración no es lo mismo que ser parte de la demanda colectiva. La pertenencia a la clase suele depender de haber recibido la carta de notificación de la propia empresa, y solo el administrador del acuerdo puede confirmarlo. No somos abogados, no cobramos nada por ningún reclamo, y nunca presentamos un reclamo en nombre de nadie.'
     : 'Being in the breach is not the same as being in the class. Class membership usually turns on having received the company&rsquo;s own notice letter, and only the settlement administrator can confirm it. We are not lawyers, we take no fee from any claim, and we never file on anyone&rsquo;s behalf.';
@@ -495,7 +542,7 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
   return {
     slug: p.slug, url, empresa: emp, tipo: p.tipo, title, desc, h1,
     ledeHtml: lede, facts, coveredHtml, exposed, onRecordHtml, publishedHtml,
-    claimHtml, sourceHtml, faq, caveatHtml, ctaHtml, hibp: !!p.hibp, jsonld,
+    claimHtml, esRealHtml, sourceHtml, faq, caveatHtml, ctaHtml, hibp: !!p.hibp, jsonld,
     pago: p.pago, fondo: p.fondo, plazo: p.plazo, abierto: esAbierto,
   };
 }

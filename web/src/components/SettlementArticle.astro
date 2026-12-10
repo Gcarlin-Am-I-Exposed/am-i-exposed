@@ -34,6 +34,7 @@ const t = es
       whatExposed: 'Qué se expuso',
       onRecord: 'Lo que consta',
       whereClaim: 'Dónde reclamar',
+      isReal: `¿Es real el acuerdo de ${p.empresa}?`,
       commonQ: `Preguntas frecuentes sobre ${kind === 'settlement' ? 'el acuerdo' : 'el caso'} de ${p.empresa}`,
       ctaH2: p.hibp ? '¿Tu email estuvo en esta filtración?' : 'Revisa tu propia exposición',
       disclaimer:
@@ -49,6 +50,7 @@ const t = es
       whatExposed: 'What was exposed',
       onRecord: 'What is on the record',
       whereClaim: 'Where to claim',
+      isReal: `Is the ${p.empresa} settlement real?`,
       commonQ: `Common questions about the ${p.empresa} ${kind}`,
       ctaH2: p.hibp ? 'Was your address in this breach?' : 'Check your own exposure',
       disclaimer:
@@ -127,6 +129,13 @@ const t = es
     <h2>{t.whereClaim}</h2>
     <p set:html={p.claimHtml}></p>
     <p class="source" set:html={p.sourceHtml}></p>
+
+    {p.esRealHtml && (
+      <>
+        <h2>{t.isReal}</h2>
+        <div class="is-real" set:html={p.esRealHtml}></div>
+      </>
+    )}
 
     {p.faq.length > 0 && (
       <>
