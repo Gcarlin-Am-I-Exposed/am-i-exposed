@@ -113,6 +113,35 @@ export function fechaCorta(d: string | null | undefined, lang: Lang = 'en'): str
   });
 }
 
+// p.fecha ("November 2026") and p.publicado ("December 2, 2026") arrive from the
+// Python pipeline as English strings, so fechaLarga/fechaCorta (ISO-only) leave
+// them untouched. For /es/ translate just the English month to Spanish; any
+// string that doesn't match the two known shapes passes through unchanged so
+// nothing is invented or dropped.
+const MESES_EN_ES: Record<string, string> = {
+  january: 'enero', february: 'febrero', march: 'marzo', april: 'abril',
+  may: 'mayo', june: 'junio', july: 'julio', august: 'agosto',
+  september: 'septiembre', october: 'octubre', november: 'noviembre', december: 'diciembre',
+};
+
+export function fechaInglesaEs(s: string | null | undefined, lang: Lang = 'en'): string {
+  if (!s) return '';
+  if (lang !== 'es') return s;
+  // "Month D, YYYY" -> "D de mes de YYYY"
+  let m = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/.exec(s);
+  if (m) {
+    const mes = MESES_EN_ES[m[1].toLowerCase()];
+    if (mes) return `${Number(m[2])} de ${mes} de ${m[3]}`;
+  }
+  // "Month YYYY" -> "mes de YYYY"
+  m = /^([A-Za-z]+)\s+(\d{4})$/.exec(s);
+  if (m) {
+    const mes = MESES_EN_ES[m[1].toLowerCase()];
+    if (mes) return `${mes} de ${m[2]}`;
+  }
+  return s;
+}
+
 // Drop trailing legal-entity suffixes (Llc, Inc, Corp, P A ...) so a long
 // company name can fit a title. Only touches the tail, never the core name.
 function abreviarEmpresa(emp: string): string {
@@ -295,7 +324,7 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
   } else {
     const vivo = p.tipo === 'investigacion abierta';
     const cuando = es
-      ? (p.fecha ? ` tras la filtración reportada en ${esc(p.fecha)}` : '')
+      ? (p.fecha ? ` tras la filtración reportada en ${esc(fechaInglesaEs(p.fecha, lang))}` : '')
       : (p.fecha ? ` after the breach reported in ${esc(p.fecha)}` : '');
     lede = es
       ? `Hay abogados ${vivo ? 'investigando' : 'presentando'} reclamos contra ${esc(emp)}${cuando}. Aún no se ha anunciado un acuerdo, así que todavía no hay nada que reclamar.`
@@ -327,7 +356,7 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
 
   // what is on the record
   const hechos: string[] = [];
-  if (p.fecha) hechos.push(es ? `El incidente está registrado como ${esc(p.fecha)}` : `The incident is recorded as ${esc(p.fecha)}`);
+  if (p.fecha) hechos.push(es ? `El incidente está registrado como ${esc(fechaInglesaEs(p.fecha, lang))}` : `The incident is recorded as ${esc(p.fecha)}`);
   if (p.afectados != null) {
     const n = Number(p.afectados);
     if (Number.isFinite(n) && n > 0) hechos.push(es ? `unas ${n.toLocaleString('es-ES')} personas se vieron afectadas` : `about ${n.toLocaleString('en-US')} people were affected`);
@@ -360,7 +389,7 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
           'demanda presentada': 'A complaint had been filed.',
         })[p.tipo] || '';
     publishedHtml = es
-      ? `El caso se publicó por primera vez el ${esc(p.publicado)}. ${estadoTxt}`
+      ? `El caso se publicó por primera vez el ${esc(fechaInglesaEs(p.publicado, lang))}. ${estadoTxt}`
       : `The case was first listed on ${esc(p.publicado)}. ${estadoTxt}`;
   }
 
