@@ -205,6 +205,49 @@ export function loadRecords(): SettlementRecord[] {
   return _cache;
 }
 
+// ---- related settlements (internal linking) ----
+export interface RelatedLink { name: string; href: string; }
+
+function datosSet(raw: unknown): Set<string> {
+  if (!raw) return new Set();
+  const list = Array.isArray(raw)
+    ? raw.map((x) => String(x).trim())
+    : String(raw).split(/[,;]/).map((x) => x.trim());
+  return new Set(list.map((x) => x.toLowerCase()).filter(Boolean));
+}
+
+// Pick up to n related cases for the internal-link block. Relevance first
+// (cases that exposed the same kinds of data), then currently-open settlements
+// (high intent, concentrates link authority on the money pages), then the
+// remaining cases alphabetically. Fully deterministic; every link is a real
+// case from the same dataset. Excludes the page itself.
+export function relatedSettlements(rec: SettlementRecord, lang: Lang = 'en', n = 6): RelatedLink[] {
+  const all = loadRecords();
+  const base = lang === 'es' ? '/es' : '';
+  const mine = datosSet(rec.datos);
+  const others = all.filter((r) => r.slug !== rec.slug);
+
+  const shared = others
+    .map((r) => ({ r, k: [...datosSet(r.datos)].filter((d) => mine.has(d)).length }))
+    .filter((x) => x.k > 0)
+    .sort((a, b) => b.k - a.k || a.r.slug.localeCompare(b.r.slug))
+    .map((x) => x.r);
+  const open = others
+    .filter((r) => r.tipo === 'abierto')
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+  const rest = others.slice().sort((a, b) => a.slug.localeCompare(b.slug));
+
+  const out: RelatedLink[] = [];
+  const seen = new Set<string>([rec.slug]);
+  for (const r of [...shared, ...open, ...rest]) {
+    if (seen.has(r.slug)) continue;
+    seen.add(r.slug);
+    out.push({ name: r.empresa, href: `${base}/settlements/${r.slug}/` });
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
 // ---- the port of render() ----
 export function composePage(p: SettlementRecord, today = new Date(), lang: Lang = 'en'): SettlementPage {
   const es = lang === 'es';
