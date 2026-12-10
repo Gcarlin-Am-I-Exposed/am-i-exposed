@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AlertSignup from './AlertSignup.astro';
 import SiteFooter from './SiteFooter.astro';
-import { composePage, type SettlementRecord } from '../lib/settlements';
+import { composePage, relatedSettlements, type SettlementRecord } from '../lib/settlements';
 
 interface Props {
   rec: SettlementRecord;
@@ -11,6 +11,7 @@ interface Props {
 const { rec, lang = 'en' } = Astro.props;
 const es = lang === 'es';
 const p = composePage(rec, new Date(), lang);
+const related = relatedSettlements(rec, lang);
 
 const DOM = 'https://www.am-i-exposed.com';
 const homeHref = es ? '/es/' : '/';
@@ -35,6 +36,7 @@ const t = es
       onRecord: 'Lo que consta',
       whereClaim: 'Dónde reclamar',
       isReal: `¿Es real el acuerdo de ${p.empresa}?`,
+      related: 'Otros acuerdos por filtración de datos',
       commonQ: `Preguntas frecuentes sobre ${kind === 'settlement' ? 'el acuerdo' : 'el caso'} de ${p.empresa}`,
       ctaH2: p.hibp ? '¿Tu email estuvo en esta filtración?' : 'Revisa tu propia exposición',
       disclaimer:
@@ -51,6 +53,7 @@ const t = es
       onRecord: 'What is on the record',
       whereClaim: 'Where to claim',
       isReal: `Is the ${p.empresa} settlement real?`,
+      related: 'Other data breach settlements',
       commonQ: `Common questions about the ${p.empresa} ${kind}`,
       ctaH2: p.hibp ? 'Was your address in this breach?' : 'Check your own exposure',
       disclaimer:
@@ -147,6 +150,15 @@ const t = es
           </>
         ))}
       </>
+    )}
+
+    {related.length > 0 && (
+      <nav class="related" aria-label={t.related}>
+        <h2>{t.related}</h2>
+        <ul>
+          {related.map((r) => <li><a href={r.href}>{r.name}</a></li>)}
+        </ul>
+      </nav>
     )}
 
     {kind === 'settlement' && (

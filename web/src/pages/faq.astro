@@ -3,9 +3,11 @@ import Base from '../layouts/Base.astro';
 import ContentChrome from '../components/ContentChrome.astro';
 import body from '../content/faq.html?raw';
 import meta from '../content/legal-meta.json';
+import { faqPageJsonLd } from '../lib/faq-schema';
 const m = (meta as Record<string, any>).faq;
+const jsonld = faqPageJsonLd(body, 'en');
 ---
-<Base title={m.title} description={m.desc} canonical={m.canonical} lang={m.lang} ogLocale={m.ogLocale}>
+<Base title={m.title} description={m.desc} canonical={m.canonical} lang={m.lang} ogLocale={m.ogLocale} jsonld={jsonld}>
   <ContentChrome lang={m.lang}>
     <main class="wrap article" set:html={body}></main>
   </ContentChrome>
