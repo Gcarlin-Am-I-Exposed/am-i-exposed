@@ -1,0 +1,139 @@
+name: Breach lawsuits diario
+
+# Diario, no semanal, a proposito. La gente busca "[empresa] lawsuit" justo
+# cuando le llega la carta de aviso, y quien publica primero la pagina de ese
+# caso se queda con esa busqueda. El refresco semanal de acuerdos
+# (refresh-open-settlements.yml) cubre lo que ya esta en reclamo; esto cubre el
+# otro extremo del embudo: la investigacion recien abierta en classaction.org,
+# para que tenga pagina el mismo dia.
+#
+# Lo que hace: baja el indice de classaction.org/data-breach-lawsuits, anade al
+# catalogo los casos que todavia no tienen pagina (solo campos reales de la
+# pagina; lo que no se extrae limpio se descarta, no se inventa), y regenera las
+# paginas con la MISMA cadena que el job semanal. El push dispara el redespliegue
+# que Vercel hace con cada commit (la Astro de web/ lee data/settlements-content.json),
+# y los contadores del sitio ("settlements tracked", etc.) se recalculan solos.
+#
+# Por que aqui y no en Vercel: una funcion de Vercel no puede escribir el
+# repositorio ni provocar el redespliegue. Esto descarga, regenera, confirma, y
+# el commit despliega.
+#
+# Horario: 07:30 UTC, una hora despues de radar-daily (06:30), para no chocar en
+# el push con esa corrida. En este repo el cron suele arrancar tarde; igual
+# rebasa sobre main antes de empujar, asi que el orden exacto no importa.
+
+on:
+  schedule:
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Baja y parsea sin escribir, confirmar ni desplegar'
+        type: boolean
+        default: false
+      max_nuevos:
+        description: 'Tope de casos nuevos por corrida (vacio = 40)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: breach-lawsuits-daily
+  cancel-in-progress: false
+
+jobs:
+  demandas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # El mismo validador de sitios de reclamo que el job semanal, por si la
+      # regeneracion de paginas toca un acuerdo abierto.
+      - name: Comprobar que los validadores coinciden
+        run: python3 tools/test-claim-site.py
+
+      - name: Parser de classaction.org en verde
+        run: python3 tools/tests/test_refresh_breach_lawsuits.py
+
+      # Cuenta de partida, para la valla de "nunca encoger" de mas abajo.
+      - name: Contar el catalogo antes
+        id: antes
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          print('casos=%d' % len(json.load(open('data/settlements-content.json'))))
+          PY
+
+      - name: Buscar demandas nuevas en classaction.org
+        env:
+          MAX_NUEVOS: ${{ inputs.max_nuevos }}
+        run: python3 tools/refresh-breach-lawsuits.py ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Regenerar las paginas y el sitemap
+        if: ${{ !inputs.dry_run }}
+        run: |
+          python3 tools/cross-hibp.py
+          python3 tools/build-settlement-pages.py
+          # Export estructurado que consume la Astro de web/. Mantiene las
+          # paginas bilingues al dia con cada corrida.
+          python3 tools/build-settlement-pages.py --export-json
+          python3 tools/build-sitemap.py
+
+      # Valla "nunca encoger": si un cambio de maqueta en la fuente hiciera que
+      # el parser metiera basura y el constructor tirara paginas, el catalogo
+      # saldria mas chico. No se publica; la corrida avisa en vez de vaciar el
+      # sitio en silencio.
+      - name: Comprobar que el catalogo no encogio
+        id: guard
+        if: ${{ !inputs.dry_run }}
+        run: |
+          python3 - "${{ steps.antes.outputs.casos }}" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          antes = int(sys.argv[1])
+          ahora = len(json.load(open('data/settlements-content.json')))
+          print(f'::notice::catalogo: {antes} -> {ahora}', file=sys.stderr)
+          if ahora < antes:
+              print(f'::error::el catalogo encogio ({antes} -> {ahora}); no se '
+                    'publica', file=sys.stderr)
+              print('ok=false')
+          else:
+              print('ok=true')
+          PY
+
+      - name: Confirmar y empujar
+        if: ${{ !inputs.dry_run && steps.guard.outputs.ok == 'true' }}
+        run: |
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A data settlements.json settlements sitemap.xml
+          if git diff --cached --quiet; then
+            echo 'sin demandas nuevas hoy'
+            exit 0
+          fi
+          NUEVOS=$(git diff --cached data/cao-lawsuits.json | grep -c '"estado_caso": "investigacion abierta"' || true)
+          git commit -m "Breach lawsuits: ${NUEVOS} new case page(s) from ClassAction.org" \
+                     -m "Automated daily run of tools/refresh-breach-lawsuits.py."
+          git fetch origin main
+          if ! git rebase origin/main; then
+            git rebase --abort || true
+            echo '::error::main cambio y el reordenado choca; esta corrida no se empuja'
+            exit 1
+          fi
+          git push origin HEAD:main
+
+      # Los casos nuevos son lo unico con urgencia de indexacion: se avisa a los
+      # buscadores en cuanto cambian en vez de esperar al rastreo.
+      - name: Avisar a IndexNow
+        if: ${{ !inputs.dry_run && steps.guard.outputs.ok == 'true' }}
+        run: python3 tools/ping-indexnow.py
