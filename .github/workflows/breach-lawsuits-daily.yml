@@ -116,7 +116,10 @@ jobs:
         run: |
           git config user.name  'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add -A data settlements.json settlements sitemap.xml
+          # funnel.json tambien lo regenera build-settlement-pages.py (el
+          # dataset del embudo incluye los casos nuevos); si no se anade, queda
+          # sin confirmar y el rebase de abajo aborta por arbol sucio.
+          git add -A data settlements.json settlements sitemap.xml funnel.json
           if git diff --cached --quiet; then
             echo 'sin demandas nuevas hoy'
             exit 0
