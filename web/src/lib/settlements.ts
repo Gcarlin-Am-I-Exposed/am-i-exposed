@@ -465,7 +465,21 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
   if (p.estado_sede) facts.push({ k: es ? 'Presentado en' : 'Filed in', v: esc(p.estado_sede) });
 
   // who was covered
-  const coveredHtml = p.elegible ? esc(collapse(p.elegible)) : null;
+  // The eligibility text is free-form English legal prose, one unique sentence
+  // per record, so it cannot be machine-translated reliably. On /es/ we compose
+  // a generic Spanish sentence from structured data (company, and the breach
+  // date when it localizes cleanly) instead of showing the English prose.
+  // English pages keep the original source sentence unchanged.
+  let coveredHtml: string | null = null;
+  if (es && p.elegible && emp) {
+    const fechaEs = p.fecha ? fechaInglesaEs(p.fecha, lang) : '';
+    const fechaLocalizada = !!fechaEs && fechaEs !== p.fecha;
+    coveredHtml = fechaLocalizada
+      ? `Personas cuya información personal se vio comprometida en la filtración de datos de ${esc(collapse(emp))}, reportada en ${esc(fechaEs)}.`
+      : `Personas cuya información personal se vio comprometida en la filtración de datos de ${esc(collapse(emp))}.`;
+  } else if (p.elegible) {
+    coveredHtml = esc(collapse(p.elegible));
+  }
 
   // what was exposed
   let exposed: string[] = [];
