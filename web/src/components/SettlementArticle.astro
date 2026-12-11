@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import AlertSignup from './AlertSignup.astro';
+import ScanForm from './ScanForm.astro';
 import SiteFooter from './SiteFooter.astro';
+import { strings } from '../i18n/strings';
 import { composePage, relatedSettlements, type SettlementRecord } from '../lib/settlements';
 
 interface Props {
@@ -12,6 +14,16 @@ const { rec, lang = 'en' } = Astro.props;
 const es = lang === 'es';
 const p = composePage(rec, new Date(), lang);
 const related = relatedSettlements(rec, lang);
+const homeStrings = es ? strings.es : strings.en;
+const bridge = es
+  ? {
+      h: `¿Tu email está en la filtración de ${p.empresa}?`,
+      sub: 'Míralo gratis. Y te mostramos todas las demás filtraciones donde apareces y los acuerdos abiertos que podrías estar dejando sin cobrar.',
+    }
+  : {
+      h: `Is your email in the ${p.empresa} breach?`,
+      sub: 'Check free. We also show every other breach your email is in and the open settlements you may be owed.',
+    };
 
 const DOM = 'https://www.am-i-exposed.com';
 const homeHref = es ? '/es/' : '/';
@@ -89,6 +101,12 @@ const t = es
 
     <h1>{p.h1}</h1>
     <p class="standfirst" set:html={p.ledeHtml}></p>
+
+    <section class="scan-bridge">
+      <h2>{bridge.h}</h2>
+      <p class="bridge-sub">{bridge.sub}</p>
+      <ScanForm t={homeStrings} lang={lang} origen="settlement" />
+    </section>
 
     {kind === 'case' && (
       <AlertSignup lang={lang} slug={p.slug} empresa={p.empresa} variant="primary" />
@@ -181,4 +199,16 @@ const t = es
     es: { invalid: 'Ingresa un email válido.', consent: 'Marca la casilla para recibir avisos.', loading: 'Enviando…', ok: 'Revisa tu correo para confirmar tu alerta gratis.', rate: 'Demasiados intentos. Espera un minuto.', fail: 'Algo salió mal. Inténtalo de nuevo.' },
   }).replace(/</g, '\\u003c')} />
   <script type="module" src="/js/alert-signup.js"></script>
+
+  <style>
+    .scan-bridge {
+      margin: 22px 0 30px;
+      padding: 20px 22px;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .scan-bridge h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.25; }
+    .scan-bridge .bridge-sub { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+  </style>
 </Base>
