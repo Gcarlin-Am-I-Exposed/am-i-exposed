@@ -192,6 +192,85 @@ function collapse(s: string): string {
   return s.replace(/\s+/g, ' ').trim();
 }
 
+// Localize the free-text "premio" (what the settlement pays) to Spanish.
+// Dollar amounts are preserved verbatim. Common forms (money, ranges,
+// "Up to $X", "Varies"/"TBD", documented-losses + cash-payment families) are
+// translated cleanly; anything that still reads as English legal prose after
+// the pass is returned unchanged (English) rather than shown half-translated.
+// Never invents or restates amounts; build-time only.
+const PREMIO_TOKENS: Record<string, string> = {
+  varies: 'Varía', tbd: 'Por definir', unknown: 'Desconocido',
+  'n/a': 'No disponible', na: 'No disponible', none: 'Ninguno',
+  pending: 'Pendiente', 'potential award text': 'Por definir',
+};
+const PREMIO_PHRASES: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/\bup to\b/gi, 'hasta'],
+  [/\bat least\b/gi, 'al menos'],
+  [/\bfree credit[\s-]monitoring services\b/gi, 'servicios gratuitos de monitoreo de crédito'],
+  [/\bfree credit[\s-]monitoring\b/gi, 'monitoreo de crédito gratuito'],
+  [/\bfree identity (theft )?protection( services)?\b/gi, 'protección gratuita contra robo de identidad'],
+  [/\bfree\b/gi, 'gratis'],
+  [/\bordinary (cash )?reimbursement\b/gi, 'reembolso ordinario'],
+  [/\bextraordinary (cash )?reimbursement\b/gi, 'reembolso extraordinario'],
+  [/\bordinary expenses?\b/gi, 'gastos ordinarios'],
+  [/\bextraordinary expenses?\b/gi, 'gastos extraordinarios'],
+  [/\bordinary losses?\b/gi, 'pérdidas ordinarias'],
+  [/\bextraordinary losses?\b/gi, 'pérdidas extraordinarias'],
+  [/\bfor documented monetary losses\b/gi, 'por pérdidas monetarias documentadas'],
+  [/\bfor documented out-of-pocket expenses\b/gi, 'por gastos de bolsillo documentados'],
+  [/\b(for|in) documented loss(?:es)?\b/gi, (_m, p1) => (p1.toLowerCase() === 'for' ? 'por' : 'en') + ' pérdidas documentadas'],
+  [/\b(for|in) documented expenses\b/gi, (_m, p1) => (p1.toLowerCase() === 'for' ? 'por' : 'en') + ' gastos documentados'],
+  [/\b(for|in) undocumented losses\b/gi, (_m, p1) => (p1.toLowerCase() === 'for' ? 'por' : 'en') + ' pérdidas no documentadas'],
+  [/\bunreimbursed expenses\b/gi, 'gastos no reembolsados'],
+  [/\bunreimbursed\b/gi, 'no reembolsados'],
+  [/\bout-of-pocket (?:losses|expenses)\b/gi, 'gastos de bolsillo'],
+  [/\botherwise estimated at\b/gi, 'o un estimado de'],
+  [/\bpro[\s-]?rata (?:\$[\d,]+ )?(?:alternate |alternative )?cash (?:payout|payment)\b/gi, 'pago en efectivo prorrateado'],
+  [/\bpro[\s-]?rata payment\b/gi, 'pago prorrateado'],
+  [/\bpro[\s-]?rata\b/gi, 'prorrateado'],
+  [/\b(?:alternate|alternative) cash (?:payout|payment)\b/gi, 'pago en efectivo alternativo'],
+  [/\bin (?:alternate|alternative) cash\b/gi, 'en efectivo alternativo'],
+  [/\bcash (?:payout|payment|pay out)\b/gi, 'pago en efectivo'],
+  [/\bcash award\b/gi, 'pago en efectivo'],
+  [/\bcash\b/gi, 'en efectivo'],
+  [/\bmedical data monitoring\b/gi, 'monitoreo de datos médicos'],
+  [/\bidentity theft protection\b/gi, 'protección contra robo de identidad'],
+  [/\bidentity monitoring\b/gi, 'monitoreo de identidad'],
+  [/\breimbursement\b/gi, 'reembolso'],
+  [/\bexpenses\b/gi, 'gastos'],
+  [/\bexpense\b/gi, 'gasto'],
+  [/\blosses\b/gi, 'pérdidas'],
+  [/\bloss\b/gi, 'pérdida'],
+  [/\blost time\b/gi, 'tiempo perdido'],
+  [/\bestimated\b/gi, 'estimado'],
+  [/\bper person\b/gi, 'por persona'],
+  [/\bper claimant\b/gi, 'por reclamante'],
+  [/\byears?\b/gi, 'años'],
+  [/\bmonths?\b/gi, 'meses'],
+  [/\bplus\b/gi, 'más'],
+  [/\band\/or\b/gi, 'y/o'],
+  [/\bor\b/gi, 'o'],
+  [/\band\b/gi, 'y'],
+  [/\bfor\b/gi, 'por'],
+  [/\bin\b/gi, 'en'],
+];
+// If any of these English markers survive the pass, treat the value as prose
+// and keep the English original instead of showing a half-translated string.
+const PREMIO_ENGLISH = /\b(the|a|an|of|to|with|will|be|is|are|may|can|each|all|your|you|their|they|class|member|members|settlement|through|available|receive|provide|provides|following|out|pocket|identity|theft|monitoring|fund|net|payment|payments|payout|per|hour|hours|include|includes|including|eligible|documented|undocumented|cash|offered|those|who|incurred|under|terms|depending|number|valid|claims|filed|reasonable|proof|alternate|alternative|flat|benefits|benefit|compensation|options|option|award|awards|services|service|plan|protection|data|breach|three|two|one|four|increased|better|additional|training|records|statutory|residents|california|subclass|discount|purchase|insurance|also|seek|related|but|double|tier|qualify|timely|submit)\b/i;
+
+export function premioEs(raw: string): string {
+  const original = collapse(raw);
+  const token = original.toLowerCase().replace(/[.\s]+$/, '');
+  if (PREMIO_TOKENS[token]) return PREMIO_TOKENS[token];
+  let s = original;
+  for (const [re, rep] of PREMIO_PHRASES) {
+    s = typeof rep === 'function' ? s.replace(re, rep as (...a: string[]) => string) : s.replace(re, rep);
+  }
+  if (PREMIO_ENGLISH.test(s)) return original;
+  // Capitalize the first letter so the cell doesn't start lowercase ("hasta" -> "Hasta").
+  return s.replace(/\p{L}/u, (c) => c.toUpperCase());
+}
+
 function stripTags(s: string): string {
   return collapse(s.replace(/<[^>]+>/g, ''));
 }
@@ -379,7 +458,7 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
   const facts: FactRow[] = [];
   if (fondo) facts.push({ k: es ? 'Fondo del acuerdo' : 'Settlement fund', v: esc(fondo) });
   if (pago) facts.push({ k: es ? 'Máximo por persona' : 'Maximum per person', v: esc(pago) });
-  if (p.premio) facts.push({ k: es ? 'Qué cubría' : 'What it covered', v: esc(collapse(p.premio)) });
+  if (p.premio) facts.push({ k: es ? 'Cómo pagan' : 'What it covered', v: esc(es ? premioEs(p.premio) : collapse(p.premio)) });
   if (p.plazo) facts.push({ k: es ? (pasado ? 'Fecha límite (vencida)' : 'Fecha límite') : (pasado ? 'Claim deadline (passed)' : 'Claim deadline'), v: esc(fechaLarga(p.plazo, lang)) });
   if (p.audiencia) facts.push({ k: es ? 'Audiencia de aprobación final' : 'Final approval hearing', v: esc(fechaLarga(p.audiencia, lang)) });
   if (p.caso) facts.push({ k: es ? 'Caso' : 'Case', v: esc(collapse(p.caso).slice(0, 160)) });
