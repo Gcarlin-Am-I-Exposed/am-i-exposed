@@ -1,8 +1,8 @@
 ---
 import type { HomeStrings, Lang } from '../i18n/strings';
 import { settlementIndex } from '../lib/settlements-index';
-interface Props { t: HomeStrings; lang: Lang; }
-const { t, lang } = Astro.props;
+interface Props { t: HomeStrings; lang: Lang; origen?: string; }
+const { t, lang, origen = 'web' } = Astro.props;
 const es = lang === 'es';
 const monitorHref = es ? '/es/monitoreo/' : '/monitoring/';
 const reportHref = es ? '/es/reporte/' : '/report/';
@@ -65,7 +65,7 @@ const rs = es
       resultLabel: 'Result',
     };
 ---
-<form class="searchbar" id="scanForm" data-lang={lang} data-monitor={monitorHref} data-report={reportHref}>
+<form class="searchbar" id="scanForm" data-lang={lang} data-origen={origen} data-monitor={monitorHref} data-report={reportHref}>
   <input type="email" name="email" placeholder={t.emailPh} aria-label={t.heroCta} required autocomplete="email" />
   <button class="btn primary" type="submit" data-label={t.heroCta}>{t.heroCta}</button>
 </form>
@@ -85,6 +85,7 @@ const rs = es
     const S = JSON.parse(i18nEl.textContent || '{}');
     const INDEX: any[] = JSON.parse((idxEl && idxEl.textContent) || '[]');
     const lang = form.dataset.lang || 'en';
+    const origen = form.dataset.origen || 'web';
     const monitorHref = form.dataset.monitor || '/monitoring/';
     const reportHref = form.dataset.report || '/report/';
     let currentEmail = '';
@@ -214,7 +215,7 @@ const rs = es
       try {
         const r = await fetch('/api/check-email', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, lang, origen: 'web' }),
+          body: JSON.stringify({ email, lang, origen }),
         });
         const data = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error(S.rate);
