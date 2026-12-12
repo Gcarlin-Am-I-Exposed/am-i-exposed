@@ -1,0 +1,11 @@
+---
+import StateLanding from '../../../components/StateLanding.astro';
+import { settlementStates } from '../../../lib/settlements';
+
+export function getStaticPaths() {
+  return settlementStates().map((group) => ({ params: { state: group.slug }, props: { group } }));
+}
+
+const { group } = Astro.props;
+---
+<StateLanding group={group} lang="en" />

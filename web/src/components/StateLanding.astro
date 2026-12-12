@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import ScanForm from './ScanForm.astro';
+import SiteFooter from './SiteFooter.astro';
+import { strings } from '../i18n/strings';
+import { money, fechaLarga, type StateGroup } from '../lib/settlements';
+
+interface Props {
+  group: StateGroup;
+  lang?: 'en' | 'es';
+}
+const { group, lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const nloc = es ? 'es-US' : 'en-US';
+const homeStrings = es ? strings.es : strings.en;
+
+const DOM = 'https://www.am-i-exposed.com';
+const base = es ? '/es' : '';
+const homeHref = es ? '/es/' : '/';
+const listHref = es ? '/es/settlements/' : '/settlements/';
+const stateHubHref = es ? '/es/settlements/state/' : '/settlements/state/';
+const selfHref = `${base}/settlements/state/${group.slug}/`;
+const ogLocale = es ? 'es_US' : 'en_US';
+
+const alternates = [
+  { hreflang: 'en', href: `${DOM}/settlements/state/${group.slug}/` },
+  { hreflang: 'es', href: `${DOM}/es/settlements/state/${group.slug}/` },
+  { hreflang: 'x-default', href: `${DOM}/settlements/state/${group.slug}/` },
+];
+
+// Thin pages (few local settlements) stay out of the index but keep passing link
+// equity to the settlement pages they list.
+const INDEX_THRESHOLD = 3;
+const indexable = group.records.length >= INDEX_THRESHOLD;
+
+const today = new Date();
+const todayUTC = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+function isoPast(d: string | null): boolean | null {
+  if (!d) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+  if (!m) return null;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3]) < todayUTC;
+}
+
+const chips = es
+  ? { settled: 'Resuelto', open: 'Abierto para reclamar', closed: 'Reclamos cerrados', none: 'Aún sin acuerdo' }
+  : { settled: 'Settled', open: 'Open to claim', closed: 'Claims closed', none: 'No settlement yet' };
+
+interface Row { name: string; slug: string; amount: string; when: string; chip: string; chipCls: string; _open: boolean; }
+const rows: Row[] = group.records.map((r) => {
+  const past = isoPast(r.plazo);
+  const open = r.tipo === 'abierto' || (r.tipo === 'acuerdo' && past === false);
+  const mp = money(r.pago), mf = money(r.fondo);
+  const amount = mp ? (es ? `${mp}/persona` : `${mp}/person`) : (mf ? (es ? `fondo ${mf}` : `${mf} fund`) : '');
+  let chip = chips.settled, chipCls = 'chk';
+  if (r.tipo === 'abierto' || (r.tipo === 'acuerdo' && past === false)) { chip = chips.open; chipCls = 'ok'; }
+  else if (r.tipo === 'acuerdo' && past === true) { chip = chips.closed; chipCls = 'chk'; }
+  else if (r.tipo !== 'acuerdo') { chip = chips.none; chipCls = 'chk'; }
+  const when = r.plazo
+    ? (es ? `${past ? 'Cerró' : 'Cierra'} ${fechaLarga(r.plazo, lang)}` : `${past ? 'Closed' : 'Closes'} ${fechaLarga(r.plazo)}`)
+    : '';
+  return { name: r.empresa, slug: r.slug, amount, when, chip, chipCls, _open: open };
+});
+rows.sort((a, b) => (a._open === b._open ? a.name.localeCompare(b.name) : a._open ? -1 : 1));
+
+const openCount = rows.filter((r) => r._open).length;
+const total = rows.length;
+const totalTxt = total.toLocaleString(nloc);
+const openTxt = openCount.toLocaleString(nloc);
+
+const st = group.name;
+const title = es
+  ? `Acuerdos por filtración de datos en ${st} | Am I Exposed?`
+  : `${st} Data Breach Settlements | Am I Exposed?`;
+const desc = es
+  ? `${totalTxt} acuerdos por filtración de datos de empresas con sede en ${st}${openCount ? `, ${openTxt} abiertos para reclamar` : ''}. La mayoría de los acuerdos admiten a residentes de cualquier estado — revisa tu email gratis.`
+  : `${totalTxt} data breach settlements from companies based in ${st}${openCount ? `, ${openTxt} open to claim` : ''}. Most settlements are open to residents of any state — check your email free.`;
+
+const t = es
+  ? {
+      checkEmail: 'Revisa mi email',
+      home: 'Inicio',
+      settlements: 'Acuerdos',
+      byState: 'Por estado',
+      eyebrow: `Acuerdos · ${st}`,
+      h1: `Acuerdos por filtración de datos en ${st}`,
+      lede: `Empresas con sede en ${st} que llegaron a un acuerdo por filtración de datos. La mayoría de estos acuerdos admiten a residentes de cualquier estado de EE. UU.: revisa tu email abajo y mira en cuáles apareces y cuáles podrías reclamar.`,
+      statTotal: 'acuerdos con sede aquí',
+      statOpen: 'abiertos para reclamar',
+      statFree: 'gratis, sin cuenta',
+      bridgeH: `¿Tu email está en una filtración?`,
+      bridgeSub: 'Míralo gratis. Te mostramos todas las filtraciones donde apareces y los acuerdos abiertos que podrías estar dejando sin cobrar.',
+      listH: `Acuerdos con sede en ${st}`,
+      allLink: 'Ver todos los acuerdos',
+      hubLink: 'Acuerdos por estado',
+      disclaimer:
+        'No somos un bufete de abogados y no presentamos reclamos por ti. No estamos afiliados al tribunal ni al administrador del acuerdo. El administrador decide la elegibilidad.',
+    }
+  : {
+      checkEmail: 'Check my email',
+      home: 'Home',
+      settlements: 'Settlements',
+      byState: 'By state',
+      eyebrow: `Settlements · ${st}`,
+      h1: `${st} Data Breach Settlements`,
+      lede: `Companies based in ${st} that reached a data breach settlement. Most of these settlements are open to residents of any U.S. state — check your email below to see which breaches you're in and which you may be able to claim.`,
+      statTotal: 'settlements based here',
+      statOpen: 'open to claim',
+      statFree: 'free, no account',
+      bridgeH: `Is your email in a breach?`,
+      bridgeSub: 'Check free. We show every breach your email is in and the open settlements you may be owed.',
+      listH: `Settlements based in ${st}`,
+      allLink: 'See all settlements',
+      hubLink: 'Settlements by state',
+      disclaimer:
+        "We're not a law firm and we don't file claims for you. We're not affiliated with the court or the claims administrator. The administrator decides eligibility.",
+    };
+---
+<Base
+  title={title}
+  description={desc}
+  canonical={`${DOM}${selfHref}`}
+  lang={lang}
+  ogLocale={ogLocale}
+  alternates={alternates}
+  robots={indexable ? undefined : 'noindex, follow'}
+>
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href={homeHref}><svg aria-hidden="true"><use href="#m2a" /></svg><span>Am I Exposed?</span></a>
+      <nav>
+        <a href={listHref}>{t.settlements}</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={homeHref}>{t.home}</a> <span aria-hidden="true">›</span>
+      <a href={listHref}>{t.settlements}</a> <span aria-hidden="true">›</span>
+      <a href={stateHubHref}>{t.byState}</a> <span aria-hidden="true">›</span>
+      <span>{st}</span>
+    </nav>
+
+    <span class="eyebrow">{t.eyebrow}</span>
+    <h1>{t.h1}</h1>
+    <p class="standfirst">{t.lede}</p>
+
+    <div class="stats" style="max-width:480px">
+      <div class="stat"><div class="n">{totalTxt}</div><div class="l">{t.statTotal}</div></div>
+      {openCount > 0 && <div class="stat"><div class="n">{openTxt}</div><div class="l">{t.statOpen}</div></div>}
+    </div>
+
+    <section class="scan-bridge">
+      <h2>{t.bridgeH}</h2>
+      <p class="bridge-sub">{t.bridgeSub}</p>
+      <ScanForm t={homeStrings} lang={lang} origen="state" />
+    </section>
+
+    <h2>{t.listH}</h2>
+    <ul class="settle-list">
+      {rows.map((r) => (
+        <li>
+          <a class="co" href={`${base}/settlements/${r.slug}/`}>{r.name}</a>
+          {r.amount && <span class="amt">{r.amount}</span>}
+          <span class="st"><span class={`chip ${r.chipCls}`}>{r.chip}</span>{r.when && <span>{r.when}</span>}</span>
+        </li>
+      ))}
+    </ul>
+
+    <p class="state-links">
+      <a href={stateHubHref}>{t.hubLink}</a> <span aria-hidden="true">·</span> <a href={listHref}>{t.allLink}</a>
+    </p>
+  </main>
+
+  <SiteFooter lang={lang} />
+</Base>

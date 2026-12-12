@@ -382,6 +382,31 @@ export function loadRecords(): SettlementRecord[] {
   return _cache;
 }
 
+// ---- state landing pages ----
+// Group settlements by the company's home state (estado_sede). This is a
+// company-HQ signal, not claimant eligibility: most data breach settlements are
+// open to residents of any U.S. state, which the landing copy makes explicit.
+export function stateSlug(name: string): string {
+  return collapse(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+export interface StateGroup { slug: string; name: string; records: SettlementRecord[]; }
+let _stateCache: StateGroup[] | null = null;
+export function settlementStates(): StateGroup[] {
+  if (_stateCache) return _stateCache;
+  const by = new Map<string, StateGroup>();
+  for (const r of loadRecords()) {
+    const raw = r.estado_sede ? collapse(r.estado_sede) : '';
+    if (!raw) continue;
+    const slug = stateSlug(raw);
+    if (!slug) continue;
+    let g = by.get(slug);
+    if (!g) { g = { slug, name: raw, records: [] }; by.set(slug, g); }
+    g.records.push(r);
+  }
+  _stateCache = [...by.values()].sort((a, b) => b.records.length - a.records.length || a.name.localeCompare(b.name));
+  return _stateCache;
+}
+
 // ---- related settlements (internal linking) ----
 export interface RelatedLink { name: string; href: string; }
 
@@ -560,7 +585,12 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
   if (p.plazo) facts.push({ k: es ? (pasado ? 'Fecha límite (vencida)' : 'Fecha límite') : (pasado ? 'Claim deadline (passed)' : 'Claim deadline'), v: esc(fechaLarga(p.plazo, lang)) });
   if (p.audiencia) facts.push({ k: es ? 'Audiencia de aprobación final' : 'Final approval hearing', v: esc(fechaLarga(p.audiencia, lang)) });
   if (p.caso) facts.push({ k: es ? 'Caso' : 'Case', v: esc((es ? casoEs(p.caso) : collapse(p.caso)).slice(0, 160)) });
-  if (p.estado_sede) facts.push({ k: es ? 'Presentado en' : 'Filed in', v: esc(p.estado_sede) });
+  if (p.estado_sede) {
+    const stSlug = stateSlug(p.estado_sede);
+    const stHref = `${es ? '/es' : ''}/settlements/state/${stSlug}/`;
+    const stVal = stSlug ? `<a href="${stHref}">${esc(p.estado_sede)}</a>` : esc(p.estado_sede);
+    facts.push({ k: es ? 'Presentado en' : 'Filed in', v: stVal });
+  }
 
   // who was covered
   // The eligibility text is free-form English legal prose, one unique sentence

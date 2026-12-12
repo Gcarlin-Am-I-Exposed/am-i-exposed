@@ -13,11 +13,13 @@ interface Props {
   hreflang?: boolean; // emit en/es/x-default alternates (home pages)
   alternates?: { hreflang: string; href: string }[]; // explicit per-page alternates (e.g. settlements)
   noindex?: boolean;  // per-user/dynamic pages (free report) must not be indexed
+  robots?: string;    // explicit robots directive, overrides noindex (e.g. 'noindex, follow' for thin-but-linking pages)
 }
 const {
   title, description, canonical,
-  lang = 'en', ogLocale = 'en_US', ogTitle, jsonld, hreflang = false, alternates, noindex = false,
+  lang = 'en', ogLocale = 'en_US', ogTitle, jsonld, hreflang = false, alternates, noindex = false, robots,
 } = Astro.props;
+const robotsContent = robots ?? (noindex ? 'noindex, nofollow' : 'index, follow');
 // JSON-LD is embedded safely: < is escaped so the data can never close the tag.
 const jsonldStr = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : null;
 ---
@@ -28,7 +30,7 @@ const jsonldStr = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : nul
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta name="robots" content={robotsContent} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="theme-color" content="#FBF8F2" />
