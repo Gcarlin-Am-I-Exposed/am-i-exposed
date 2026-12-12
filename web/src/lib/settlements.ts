@@ -271,6 +271,104 @@ export function premioEs(raw: string): string {
   return s.replace(/\p{L}/u, (c) => c.toUpperCase());
 }
 
+// Localize an exposed-data label (one item of p.datos) to Spanish. These are
+// short, enumerable data-type labels. Unknown items are returned unchanged
+// (English) so a rare variant never shows half-translated. Build-time only.
+const DATO_ES: Record<string, string> = {
+  'social security number': 'Número de Seguro Social', 'social security numbers': 'Números de Seguro Social',
+  'social security number (last 4 digits)': 'Número de Seguro Social (últimos 4 dígitos)',
+  name: 'Nombre', names: 'Nombres', 'full name': 'Nombre completo', 'full names': 'Nombres completos',
+  'date of birth': 'Fecha de nacimiento', 'dates of birth': 'Fechas de nacimiento',
+  address: 'Dirección', addresses: 'Direcciones', 'mailing address': 'Dirección postal',
+  'health insurance information': 'Información del seguro médico', 'health insurance': 'Seguro médico',
+  'health insurance id': 'ID del seguro médico', 'medical insurance information': 'Información del seguro médico',
+  'medical information': 'Información médica', 'medical record number': 'Número de historia clínica',
+  'medical records': 'Historias clínicas', 'medical record': 'Historia clínica', 'medical history': 'Historial médico',
+  'medical history information': 'Información del historial médico', 'medical treatment information': 'Información del tratamiento médico',
+  'medical treatment/procedure information': 'Información de tratamiento/procedimiento médico',
+  'medical condition': 'Condición médica', 'medical diagnosis': 'Diagnóstico médico', 'medical billing information': 'Información de facturación médica',
+  'medical dates of service': 'Fechas de atención médica', 'date of treatment': 'Fecha de tratamiento', 'treatment notes': 'Notas de tratamiento',
+  "driver's license number": 'Número de licencia de conducir', "driver's license": 'Licencia de conducir',
+  "driver's license/state id number": 'Número de licencia de conducir o identificación estatal',
+  "driver's license or state identification number": 'Número de licencia de conducir o identificación estatal',
+  "driver's license/state id": 'Licencia de conducir o identificación estatal',
+  "driver's license/state id information": 'Información de licencia de conducir o identificación estatal',
+  "driver's license/government id": 'Licencia de conducir o identificación gubernamental',
+  "driver's license information": 'Información de la licencia de conducir',
+  'financial account information': 'Información de cuenta financiera', 'financial information': 'Información financiera',
+  'financial account number': 'Número de cuenta financiera', 'financial account': 'Cuenta financiera', 'financial account code': 'Código de cuenta financiera',
+  'passport number': 'Número de pasaporte', 'passport/government id information': 'Información de pasaporte o identificación gubernamental',
+  diagnosis: 'Diagnóstico', 'diagnosis/conditions information': 'Información de diagnóstico/condiciones',
+  'diagnosis/condition': 'Diagnóstico/condición', 'diagnosis information': 'Información de diagnóstico', 'treatment information': 'Información del tratamiento',
+  'phone number': 'Número de teléfono', 'email address': 'Correo electrónico', 'email address with password': 'Correo electrónico con contraseña',
+  'government-issued id number': 'Número de identificación gubernamental', 'government id number': 'Número de identificación gubernamental',
+  'government-issued id': 'Identificación gubernamental', 'government id': 'Identificación gubernamental', 'government-issued identifier': 'Identificador gubernamental',
+  'contact information': 'Información de contacto', 'payment card information': 'Información de tarjeta de pago',
+  'payment card number': 'Número de tarjeta de pago', 'prescription information': 'Información de recetas',
+  'prescription/medication information': 'Información de recetas/medicamentos', prescriptions: 'Recetas',
+  'health information': 'Información de salud', 'protected health information (phi)': 'Información de salud protegida (PHI)',
+  'protected health information': 'Información de salud protegida', 'health-related information': 'Información relacionada con la salud',
+  'taxpayer identification number': 'Número de identificación del contribuyente', 'tax identification number': 'Número de identificación tributaria',
+  'taxpayer id number': 'Número de identificación del contribuyente', 'tax id number': 'Número de identificación tributaria',
+  'demographic information': 'Información demográfica', 'state id number': 'Número de identificación estatal',
+  'provider name': 'Nombre del proveedor', 'medical provider name': 'Nombre del proveedor médico', 'provider information': 'Información del proveedor',
+  'patient account number': 'Número de cuenta del paciente', 'patient id number': 'Número de identificación del paciente',
+  'username and password': 'Nombre de usuario y contraseña', username: 'Nombre de usuario', password: 'Contraseña', 'login credentials': 'Credenciales de acceso',
+  'lab results': 'Resultados de laboratorio', 'date of service': 'Fecha de atención', 'dates of service': 'Fechas de atención', 'biometric data': 'Datos biométricos',
+  'clinical information': 'Información clínica', 'clinical/treatment information': 'Información clínica/de tratamiento', 'credit and debit account info': 'Información de cuentas de crédito y débito',
+  'digital signature': 'Firma digital', 'electronic signature': 'Firma electrónica', 'electronic/digital signature': 'Firma electrónica/digital',
+  'credit/debit card number': 'Número de tarjeta de crédito/débito', 'credit/debit card information': 'Información de tarjeta de crédito/débito',
+  'credit card information': 'Información de tarjeta de crédito', 'credit or debit card number': 'Número de tarjeta de crédito o débito',
+  'health insurance policy number': 'Número de póliza de seguro médico', 'health insurance policy information': 'Información de póliza de seguro médico',
+  'health insurance claims information': 'Información de reclamos del seguro médico', 'health insurance plan number': 'Número de plan de seguro médico',
+  'health plan beneficiary number': 'Número de beneficiario del plan de salud', 'health insurance number/member id': 'Número de seguro médico/ID de miembro',
+  'claims information': 'Información de reclamos', 'billing information': 'Información de facturación',
+  medications: 'Medicamentos', 'medication information': 'Información de medicamentos', 'bank account information': 'Información de cuenta bancaria',
+  'bank account number': 'Número de cuenta bancaria', 'treatment location': 'Lugar de tratamiento', 'personal information': 'Información personal',
+  'insurance information': 'Información del seguro', 'insurance policy number': 'Número de póliza de seguro', 'subscriber number': 'Número de suscriptor',
+  'account number': 'Número de cuenta', 'account information': 'Información de la cuenta', 'policy number': 'Número de póliza', 'policy information': 'Información de la póliza', 'group number': 'Número de grupo',
+  'military id number': 'Número de identificación militar', 'medicare/medicaid id number': 'Número de Medicare/Medicaid',
+  'medicare/medicaid id numbers': 'Números de Medicare/Medicaid', 'medicare/medicaid number': 'Número de Medicare/Medicaid', 'medicare number': 'Número de Medicare',
+  'birth certificate': 'Acta de nacimiento', 'marriage certificate': 'Acta de matrimonio', 'alien registration number': 'Número de registro de extranjero',
+  'mental or physical condition': 'Condición física o mental', photograph: 'Fotografía', 'treatment cost': 'Costo del tratamiento',
+  'routing number': 'Número de ruta bancaria', 'health record': 'Expediente de salud', 'employment-related information': 'Información laboral',
+  "mother's maiden name": 'Apellido de soltera de la madre', 'credit card expiration date': 'Fecha de vencimiento de la tarjeta de crédito',
+  'security questions and answers': 'Preguntas y respuestas de seguridad', 'guarantor information': 'Información del garante', gender: 'Género', other: 'Otros',
+};
+export function datoEs(tok: string): string {
+  const clean = collapse(tok);
+  return DATO_ES[clean.toLowerCase()] || clean;
+}
+
+// Localize a case citation (p.caso) to Spanish. Party names, case numbers,
+// "v." and "et al." are kept verbatim; only the federal-court boilerplate is
+// translated. State-court citations, headlines, or anything that still reads as
+// English after the pass are returned unchanged, to avoid awkward word order.
+const CASO_STATES: Record<string, string> = {
+  'new york': 'Nueva York', 'new jersey': 'Nueva Jersey', 'new mexico': 'Nuevo México', 'new hampshire': 'Nuevo Hampshire',
+  'north carolina': 'Carolina del Norte', 'south carolina': 'Carolina del Sur', 'north dakota': 'Dakota del Norte', 'south dakota': 'Dakota del Sur',
+  'pennsylvania': 'Pensilvania', 'west virginia': 'Virginia Occidental',
+};
+const CASO_DIRS: Record<string, string> = { eastern: 'Este', western: 'Oeste', northern: 'Norte', southern: 'Sur', central: 'Central', middle: 'Medio' };
+const CASO_PHRASES: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/\bCase Nos?\.?/gi, 'Caso n.º'],
+  [/\b(both )?in the (?:U\.S\.|United States) District Court for the\b/gi, (_m, both) => (both ? 'ambos ' : '') + 'en el Tribunal de Distrito de EE. UU. para el'],
+  [/\b(Eastern|Western|Northern|Southern|Central|Middle) District of\b/gi, (_m, d: string) => 'Distrito ' + CASO_DIRS[d.toLowerCase()] + ' de'],
+  [/\bDistrict of\b/gi, 'Distrito de'],
+];
+const CASO_ENGLISH = /\b(Court|District|County|Circuit|Division|Judicial|Settlement|Lawsuit|Wraps|Concludes|resolve|agreed|incident|breach|in the|for the|in and for)\b/i;
+export function casoEs(raw: string): string {
+  const original = collapse(raw);
+  let s = original;
+  for (const [re, rep] of CASO_PHRASES) {
+    s = typeof rep === 'function' ? s.replace(re, rep as (...a: string[]) => string) : s.replace(re, rep);
+  }
+  for (const [en, esName] of Object.entries(CASO_STATES)) {
+    s = s.replace(new RegExp('\\b' + en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), esName);
+  }
+  return CASO_ENGLISH.test(s) ? original : s;
+}
+
 function stripTags(s: string): string {
   return collapse(s.replace(/<[^>]+>/g, ''));
 }
@@ -461,7 +559,7 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
   if (p.premio) facts.push({ k: es ? 'Cómo pagan' : 'What it covered', v: esc(es ? premioEs(p.premio) : collapse(p.premio)) });
   if (p.plazo) facts.push({ k: es ? (pasado ? 'Fecha límite (vencida)' : 'Fecha límite') : (pasado ? 'Claim deadline (passed)' : 'Claim deadline'), v: esc(fechaLarga(p.plazo, lang)) });
   if (p.audiencia) facts.push({ k: es ? 'Audiencia de aprobación final' : 'Final approval hearing', v: esc(fechaLarga(p.audiencia, lang)) });
-  if (p.caso) facts.push({ k: es ? 'Caso' : 'Case', v: esc(collapse(p.caso).slice(0, 160)) });
+  if (p.caso) facts.push({ k: es ? 'Caso' : 'Case', v: esc((es ? casoEs(p.caso) : collapse(p.caso)).slice(0, 160)) });
   if (p.estado_sede) facts.push({ k: es ? 'Presentado en' : 'Filed in', v: esc(p.estado_sede) });
 
   // who was covered
@@ -488,7 +586,7 @@ export function composePage(p: SettlementRecord, today = new Date(), lang: Lang 
     const list = Array.isArray(raw)
       ? raw.map((x) => String(x).trim()).filter(Boolean)
       : String(raw).split(/[,;]/).map((x) => x.trim()).filter(Boolean);
-    exposed = list.slice(0, 12).map((x) => esc(x));
+    exposed = list.slice(0, 12).map((x) => esc(es ? datoEs(x) : x));
   }
 
   // what is on the record
