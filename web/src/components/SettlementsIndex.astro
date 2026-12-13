@@ -87,6 +87,7 @@ const t = es
       statTotal: 'acuerdos monitoreados',
       statFree: 'gratis, sin cuenta',
       jump: 'Ir a la letra',
+      byState: 'Explorar por estado →',
       disclaimer:
         'No somos un bufete de abogados y no presentamos reclamos por ti. No estamos afiliados al tribunal ni al administrador del acuerdo. El administrador decide la elegibilidad.',
     }
@@ -99,6 +100,7 @@ const t = es
       statTotal: 'settlements tracked',
       statFree: 'free, no account',
       jump: 'Jump to letter',
+      byState: 'Browse by state →',
       disclaimer:
         "We're not a law firm and we don't file claims for you. We're not affiliated with the court or the claims administrator. The administrator decides eligibility.",
     };
@@ -130,6 +132,7 @@ const t = es
         <div class="stat"><div class="n">{totalTxt}</div><div class="l">{t.statTotal}</div></div>
         <div class="stat"><div class="n"><a class="btn primary" href={homeHref} style="font-size:15px">{t.checkEmail}</a></div><div class="l">{t.statFree}</div></div>
       </div>
+      <p class="by-state-link"><a href={`${base}/settlements/state/`}>{t.byState}</a></p>
       <nav class="letters" aria-label={t.jump}>
         {letters.map((l) => <a href={`#l-${l === '#' ? '0' : l}`}>{l}</a>)}
       </nav>

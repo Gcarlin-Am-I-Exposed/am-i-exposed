@@ -1,4 +1,4 @@
-import { loadRecords } from '../lib/settlements';
+import { loadRecords, settlementStates } from '../lib/settlements';
 
 const SITE = 'https://www.am-i-exposed.com';
 
@@ -47,6 +47,22 @@ export async function GET() {
   for (const r of recs) {
     const en = `/settlements/${r.slug}/`;
     const esHref = `/es/settlements/${r.slug}/`;
+    const alts = pairAlts(en, esHref);
+    parts.push(`<url><loc>${SITE}${en}</loc>${alts}</url>`);
+    parts.push(`<url><loc>${SITE}${esHref}</loc>${alts}</url>`);
+  }
+
+  // State landing pages: hub + the per-state pages that carry enough local
+  // settlements to index (thin states are noindex and left out of the sitemap).
+  {
+    const alts = pairAlts('/settlements/state/', '/es/settlements/state/');
+    parts.push(`<url><loc>${SITE}/settlements/state/</loc>${alts}</url>`);
+    parts.push(`<url><loc>${SITE}/es/settlements/state/</loc>${alts}</url>`);
+  }
+  for (const g of settlementStates()) {
+    if (g.records.length < 3) continue;
+    const en = `/settlements/state/${g.slug}/`;
+    const esHref = `/es/settlements/state/${g.slug}/`;
     const alts = pairAlts(en, esHref);
     parts.push(`<url><loc>${SITE}${en}</loc>${alts}</url>`);
     parts.push(`<url><loc>${SITE}${esHref}</loc>${alts}</url>`);

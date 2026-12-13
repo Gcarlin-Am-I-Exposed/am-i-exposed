@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteFooter from './SiteFooter.astro';
+import { settlementStates } from '../lib/settlements';
+
+interface Props { lang?: 'en' | 'es'; }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const nloc = es ? 'es-US' : 'en-US';
+
+const DOM = 'https://www.am-i-exposed.com';
+const base = es ? '/es' : '';
+const homeHref = es ? '/es/' : '/';
+const listHref = es ? '/es/settlements/' : '/settlements/';
+const selfHref = `${base}/settlements/state/`;
+const ogLocale = es ? 'es_US' : 'en_US';
+const alternates = [
+  { hreflang: 'en', href: `${DOM}/settlements/state/` },
+  { hreflang: 'es', href: `${DOM}/es/settlements/state/` },
+  { hreflang: 'x-default', href: `${DOM}/settlements/state/` },
+];
+
+const states = settlementStates();
+const totalStates = states.length.toLocaleString(nloc);
+
+const t = es
+  ? {
+      checkEmail: 'Revisa mi email',
+      home: 'Inicio',
+      settlements: 'Acuerdos',
+      eyebrow: 'Acuerdos por estado',
+      h1: 'Acuerdos por filtración de datos por estado',
+      lede: `Explora los acuerdos por filtración de datos según el estado donde la empresa tiene su sede. La mayoría de los acuerdos admiten a residentes de cualquier estado de EE. UU., así que revisa tu email para ver en cuáles apareces.`,
+      count: (n: number) => `${n} ${n === 1 ? 'acuerdo' : 'acuerdos'}`,
+      allLink: 'Ver todos los acuerdos',
+      disclaimer:
+        'No somos un bufete de abogados y no presentamos reclamos por ti. El administrador del acuerdo decide la elegibilidad.',
+    }
+  : {
+      checkEmail: 'Check my email',
+      home: 'Home',
+      settlements: 'Settlements',
+      eyebrow: 'Settlements by state',
+      h1: 'Data breach settlements by state',
+      lede: `Browse data breach settlements by the state where the company is based. Most settlements are open to residents of any U.S. state, so check your email to see which ones you're in.`,
+      count: (n: number) => `${n} ${n === 1 ? 'settlement' : 'settlements'}`,
+      allLink: 'See all settlements',
+      disclaimer:
+        "We're not a law firm and we don't file claims for you. The claims administrator decides eligibility.",
+    };
+
+const title = es
+  ? 'Acuerdos por filtración de datos por estado | Am I Exposed?'
+  : 'Data breach settlements by state | Am I Exposed?';
+const desc = es
+  ? `Acuerdos por filtración de datos en ${totalStates} estados. La mayoría admiten a residentes de cualquier estado — revisa tu email gratis.`
+  : `Data breach settlements across ${totalStates} states. Most are open to residents of any state — check your email free.`;
+---
+<Base
+  title={title}
+  description={desc}
+  canonical={`${DOM}${selfHref}`}
+  lang={lang}
+  ogLocale={ogLocale}
+  alternates={alternates}
+>
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href={homeHref}><svg aria-hidden="true"><use href="#m2a" /></svg><span>Am I Exposed?</span></a>
+      <nav>
+        <a href={listHref}>{t.settlements}</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={homeHref}>{t.home}</a> <span aria-hidden="true">›</span>
+      <a href={listHref}>{t.settlements}</a> <span aria-hidden="true">›</span>
+      <span>{es ? 'Por estado' : 'By state'}</span>
+    </nav>
+
+    <span class="eyebrow">{t.eyebrow}</span>
+    <h1>{t.h1}</h1>
+    <p class="standfirst">{t.lede}</p>
+
+    <ul class="state-grid">
+      {states.map((g) => (
+        <li>
+          <a href={`${base}/settlements/state/${g.slug}/`}>
+            <span class="sname">{g.name}</span>
+            <span class="scount">{t.count(g.records.length)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <p class="state-links"><a href={listHref}>{t.allLink}</a></p>
+  </main>
+
+  <SiteFooter lang={lang} />
+</Base>
