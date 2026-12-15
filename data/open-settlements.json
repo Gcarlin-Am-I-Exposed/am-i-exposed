@@ -1,59 +1,5 @@
 [
  {
-  "empresa": "Bath Fitter",
-  "nombre": "National Bath Systems - Data Breach Class Action Settlement",
-  "cubre": "This settlement covers those who were employed by Bath Fitter or one of its affiliates on or before May 13, 2026 and received notice about a December 2024 or May 2026 data breach involving Bath Fitter.",
-  "plazo": "2026-12-09",
-  "plazo_texto": "12/9/26",
-  "pago_por_persona": 4450,
-  "pago_texto": "$75 - $4,450",
-  "fondo": null,
-  "comprobante": "no",
-  "sitio_reclamo": "www.nbssettlement.com",
-  "caso": "National Bath Systems - Data Breach Class Action Settlement",
-  "filtracion": true,
-  "fuente": "classaction.org",
-  "visto": "2026-12-09",
-  "visto_primero": "2026-12-09",
-  "en_tribunal": false
- },
- {
-  "empresa": "McLean Mortgage Corporation",
-  "nombre": "McLean Mortgage Corporation - Data Breach Class Action Settlement",
-  "cubre": "If your private information was compromised in the October 2024 McLean Mortgage Corporation data breach, you may be able to claim a piece of this settlement.",
-  "plazo": "2026-12-10",
-  "plazo_texto": "12/10/26",
-  "pago_por_persona": 4000,
-  "pago_texto": "$45 - $4,000",
-  "fondo": null,
-  "comprobante": "no",
-  "sitio_reclamo": "mcleandatasettlement.com",
-  "caso": "McLean Mortgage Corporation - Data Breach Class Action Settlement",
-  "filtracion": true,
-  "fuente": "classaction.org",
-  "visto": "2026-12-09",
-  "visto_primero": "2026-12-09",
-  "en_tribunal": false
- },
- {
-  "empresa": "UFCW",
-  "nombre": "United Food and Commercial Workers Union - Data Breach Class Action Settlement",
-  "cubre": "You may be able to claim a piece of this settlement if your private information was potentially involved in the December 2024 United Food and Commercial Workers Union Local No. 7 data breach.",
-  "plazo": "2026-12-14",
-  "plazo_texto": "12/14/26",
-  "pago_por_persona": 3075,
-  "pago_texto": "$50 - $3,075",
-  "fondo": null,
-  "comprobante": "no",
-  "sitio_reclamo": "www.ufcw7datasettlement.com",
-  "caso": "United Food and Commercial Workers Union - Data Breach Class Action Settlement",
-  "filtracion": true,
-  "fuente": "classaction.org",
-  "visto": "2026-12-09",
-  "visto_primero": "2026-12-09",
-  "en_tribunal": false
- },
- {
   "empresa": "Kimco Staffing",
   "nombre": "Kimco Staffing - Data Breach Class Action Settlement",
   "cubre": "You may be included in this settlement if your personal information was exposed in the June 2023 Kimco Staffing data breach.",
@@ -69,7 +15,8 @@
   "fuente": "classaction.org",
   "visto": "2026-12-09",
   "visto_primero": "2026-10-19",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Benworth Capital Partners",
@@ -334,7 +281,8 @@
   "fuente": "topclassactions",
   "visto": "2026-12-09",
   "visto_primero": "2026-11-22",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Mid Michigan Medical Billing Service",
@@ -373,6 +321,24 @@
   "visto_primero": "2026-11-22",
   "en_tribunal": false,
   "revisto": false
+ },
+ {
+  "empresa": "Upgrade",
+  "nombre": "$5.25M Upgrade website tracking class action settlement",
+  "cubre": "Individuals in the United States who created an Upgrade account and submitted an application through its websites or mobile app between Feb. 1, 2024, and Oct. 30, 2026.",
+  "plazo": "2027-01-22",
+  "plazo_texto": "Jan. 22, 2027",
+  "pago_por_persona": 15,
+  "pago_texto": "Up to $15",
+  "fondo": 5250000,
+  "comprobante": "yes",
+  "sitio_reclamo": "upgradewebsitesettlement.com",
+  "caso": "Fisher v. Upgrade Inc., Case No. 26CA002450AX, in the Circuit Court for the Fifth Judicial Circuit, Marion County, Florida",
+  "filtracion": true,
+  "fuente": "topclassactions",
+  "visto": "2026-12-15",
+  "visto_primero": "2026-12-15",
+  "en_tribunal": false
  },
  {
   "empresa": "Cornwell Quality Tools",
@@ -504,23 +470,24 @@
   "fuente": "claimdepot",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Johnson Controls",
   "nombre": "$5.47M Johnson Controls data breach class action settlement",
-  "cubre": "Individuals in the U.S. notified that their private information may have been compromised in a data breach.",
+  "cubre": "Individuals in the U.S. whose private information may have been compromised in a data breach.",
   "plazo": "2027-02-01",
   "plazo_texto": "Feb. 1, 2027",
   "pago_por_persona": 5000,
-  "pago_texto": "$5,000 for documented losses or a pro rata $50 cash payment",
+  "pago_texto": "Up to $5,000 for documented losses or $50 cash payment",
   "fondo": 5470000,
   "comprobante": "yes",
   "sitio_reclamo": "www.johnsoncontrolsdatasettlement.com",
   "caso": "In re: Johnson Controls Inc. Data Incident Litigation, Case No. 25-cv-00955-BHL, in the U.S. District Court for the Eastern District of Wisconsin",
   "filtracion": true,
   "fuente": "topclassactions",
-  "visto": "2026-12-09",
+  "visto": "2026-12-15",
   "visto_primero": "2026-12-08",
   "en_tribunal": false
  },
@@ -559,7 +526,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "VNA of Texas",
@@ -577,7 +545,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Yuma Regional Medical Center",
@@ -595,7 +564,8 @@
   "fuente": "topclassactions",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Quatrro Business Support Services Inc.",
@@ -632,24 +602,97 @@
   "fuente": "claimdepot",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
+  "en_tribunal": false,
+  "revisto": false
+ },
+ {
+  "empresa": "Designed Receivable Solutions",
+  "nombre": "Designed Receivable Solutions $1.2M Data Breach Settlement",
+  "cubre": "Individuals whose personal information the Jan. 22, 2024, data incident may have exposed.",
+  "plazo": "2027-02-08",
+  "plazo_texto": "February 8, 2027",
+  "pago_por_persona": 2500,
+  "pago_texto": "$2,500 for documented losses, $50 flat cash payment, plus CCPA payment for Calif",
+  "fondo": 1200000,
+  "comprobante": "yes",
+  "sitio_reclamo": "designedreceivablesettlement.com/Login",
+  "caso": "Designed Receivable Solutions Data Breach Case",
+  "filtracion": true,
+  "fuente": "claimdepot",
+  "visto": "2026-12-15",
+  "visto_primero": "2026-12-15",
   "en_tribunal": false
  },
  {
-  "empresa": "Coffee Bean & Tea Leaf",
+  "empresa": "Millcreek Pediatrics",
+  "nombre": "Millcreek Pediatrics Data Breach Class Action Settlement",
+  "cubre": "Patients who received notice of the February 2025 data breach may qualify to claim a settlement payment.",
+  "plazo": "2027-02-08",
+  "plazo_texto": "February 8, 2027",
+  "pago_por_persona": 5000,
+  "pago_texto": "Up to $5,000",
+  "fondo": 70000,
+  "comprobante": "yes",
+  "sitio_reclamo": "millcreekdatasettlement.com/form/claim",
+  "caso": "Millcreek Pediatrics Data Breach Case",
+  "filtracion": true,
+  "fuente": "claimdepot",
+  "visto": "2026-12-15",
+  "visto_primero": "2026-12-15",
+  "en_tribunal": false
+ },
+ {
+  "empresa": "International Coffee & Tea LLC",
   "nombre": "Coffee Bean & Tea Leaf $900,000 Data Breach Settlement",
   "cubre": "Individuals who received notification that the International Coffee & Tea data breach compromised their information may qualify to claim a settlement payment.",
   "plazo": "2027-02-10",
   "plazo_texto": "February 10, 2027",
   "pago_por_persona": 5000,
-  "pago_texto": "Up to $5,000 for documented loss, otherwise estimated at $25",
+  "pago_texto": "up to $5,000 for documented loss, estimated $25 to $75 for alternative cash paym",
   "fondo": 900000,
   "comprobante": "yes",
   "sitio_reclamo": "internationalcoffeesettlement.com/form/claim",
-  "caso": "International Coffee & Tea LLC",
+  "caso": "",
   "filtracion": true,
   "fuente": "claimdepot",
-  "visto": "2026-12-09",
+  "visto": "2026-12-15",
   "visto_primero": "2026-12-09",
+  "en_tribunal": false
+ },
+ {
+  "empresa": "North Memorial Healthcare",
+  "nombre": "North Memorial Healthcare Pixel Tracking Settlement",
+  "cubre": "Individuals who logged into their North Memorial MyChart account between 2017 and 2026 may be eligible to claim a cash payment.",
+  "plazo": "2027-02-10",
+  "plazo_texto": "February 10, 2027",
+  "pago_por_persona": 21,
+  "pago_texto": "$21 plus privacy monitoring",
+  "fondo": null,
+  "comprobante": "yes",
+  "sitio_reclamo": "northmemorialsettlement.com/form/claim",
+  "caso": "North Memorial Healthcare Pixel Tracking Settlement",
+  "filtracion": true,
+  "fuente": "claimdepot",
+  "visto": "2026-12-15",
+  "visto_primero": "2026-12-15",
+  "en_tribunal": false
+ },
+ {
+  "empresa": "CNHI",
+  "nombre": "CNHI Data Breach Class Action Settlement",
+  "cubre": "Individuals whom the CNHI data incident affected may be eligible to claim a cash payment and credit monitoring.",
+  "plazo": "2027-02-15",
+  "plazo_texto": "February 15, 2027",
+  "pago_por_persona": 3500,
+  "pago_texto": "Up to $3,500",
+  "fondo": null,
+  "comprobante": "yes",
+  "sitio_reclamo": "cnhisettlement.com/claim/login",
+  "caso": "CNHI Data Breach Class Action",
+  "filtracion": true,
+  "fuente": "claimdepot",
+  "visto": "2026-12-15",
+  "visto_primero": "2026-12-15",
   "en_tribunal": false
  },
  {
@@ -668,7 +711,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "S.V.D.P. Management",
@@ -686,7 +730,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Colibri Group LLC",
@@ -704,7 +749,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-09",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Tenet Healthcare",
@@ -764,24 +810,6 @@
   "revisto": false
  },
  {
-  "empresa": "AT&T",
-  "nombre": "AT&T Data Throttling Refunds",
-  "cubre": "Consumers eligible for refunds due to illegal business practices.",
-  "plazo": null,
-  "plazo_texto": "August 2026",
-  "pago_por_persona": null,
-  "pago_texto": "unknown",
-  "fondo": null,
-  "comprobante": "unknown",
-  "sitio_reclamo": "www.ftc.gov/enforcement/refunds/att-data-throttling-refunds",
-  "caso": "",
-  "filtracion": true,
-  "fuente": "ftc",
-  "visto": "2026-12-09",
-  "visto_primero": "2026-10-13",
-  "en_tribunal": false
- },
- {
   "empresa": "Dynata",
   "nombre": "Dynata, LLC",
   "cubre": "Affected users who provided personal data to Dynata.",
@@ -799,5 +827,23 @@
   "visto_primero": "2026-10-13",
   "en_tribunal": false,
   "revisto": false
+ },
+ {
+  "empresa": "Equifax",
+  "nombre": "Equifax Data Breach Settlement",
+  "cubre": "Consumers impacted by the Equifax data breach.",
+  "plazo": null,
+  "plazo_texto": "November 2024",
+  "pago_por_persona": null,
+  "pago_texto": "unknown",
+  "fondo": null,
+  "comprobante": "unknown",
+  "sitio_reclamo": "www.ftc.gov/enforcement/refunds/equifax-data-breach-settlement",
+  "caso": "Equifax Data Breach Settlement",
+  "filtracion": true,
+  "fuente": "ftc",
+  "visto": "2026-12-15",
+  "visto_primero": "2026-10-13",
+  "en_tribunal": false
  }
 ]
