@@ -1,5 +1,5 @@
 ---
-import { loadSummary, loadTodayItems } from '../lib/dailyhack';
+import { loadSummary, loadTodayItems, type DHItem } from '../lib/dailyhack';
 
 interface Props { lang?: 'en' | 'es'; }
 const { lang = 'en' } = Astro.props;
@@ -17,6 +17,30 @@ function statusLabel(st: string): { txt: string; cls: string } {
   const v = st.toLowerCase();
   if (v.startsWith('confirm') || v.startsWith('verific')) return { txt: es ? 'Confirmado' : 'Confirmed', cls: 'ok' };
   return { txt: es ? 'Reclamado' : 'Claimed', cls: 'chk' };
+}
+// Plain-language explanation of what each row means, composed only from the
+// fields that already exist in the data (group/sector/country/status). No
+// per-case facts are invented.
+function caseSummary(it: DHItem): string {
+  // The data uses an em-dash ("—") as the "unknown" placeholder; treat it as absent.
+  const real = (x: string) => (x && !/^[-–—]+$/.test(x.trim()) ? x.trim() : '');
+  const grp = real(it.group) ? tc(it.group) : '';
+  const tags = [real(it.sector) ? tc(it.sector) : '', real(it.country) ? tc(it.country) : ''].filter(Boolean).join(' · ');
+  const paren = tags ? ` (${tags})` : '';
+  const v = it.status.toLowerCase();
+  const verified = v.startsWith('confirm') || v.startsWith('verific');
+  if (es) {
+    if (verified)
+      return `Filtración de datos verificada que afecta a esta empresa${paren}${grp ? `, atribuida a ${grp}` : ''}. Confirmada por una fuente pública.`;
+    return grp
+      ? `El grupo ${grp} incluyó a esta empresa en su sitio de filtraciones${paren}. Es su propia afirmación, sin verificación independiente.`
+      : `Un grupo de ransomware incluyó a esta empresa en su sitio de filtraciones${paren}. Afirmación sin verificación independiente.`;
+  }
+  if (verified)
+    return `A verified data leak affecting this company${paren}${grp ? `, attributed to ${grp}` : ''}. Confirmed by a public source.`;
+  return grp
+    ? `The ${grp} group listed this company on its leak site${paren}. This is the group's own claim, not independently verified.`
+    : `A ransomware group listed this company on its leak site${paren}. The group's own claim, not independently verified.`;
 }
 
 const t = es
@@ -66,7 +90,7 @@ const usLabel = es ? 'Estados Unidos' : 'United States';
 <main class="wrap">
   <section class="settle-sec">
     <h2>{t.hToday}</h2>
-    <ul class="settle-list">
+    <ul class="settle-list radar-list">
       {items.map((it) => {
         const st = statusLabel(it.status);
         return (
@@ -75,7 +99,7 @@ const usLabel = es ? 'Estados Unidos' : 'United States';
             {it.sourceUrl && <span class="amt"><a href={it.sourceUrl} rel="nofollow noopener">{it.source || t.source}</a></span>}
             <span class="st">
               <span class={`chip ${st.cls}`}>{st.txt}</span>
-              <span>{tc(it.group)} · {tc(it.sector)}{it.country ? ` · ${tc(it.country)}` : ''}</span>
+              <span class="why">{caseSummary(it)}</span>
             </span>
           </li>
         );
