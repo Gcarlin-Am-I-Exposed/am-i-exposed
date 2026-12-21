@@ -59,7 +59,7 @@ SECO = '--dry-run' in sys.argv
 # Cota por corrida: diaria, los casos nuevos son unos pocos. Un numero alto solo
 # aparece la primera vez; lo limitamos para no martillar la fuente ni publicar un
 # bloque enorme sin revisar. Lo que no entre hoy entra manana (sigue sin pagina).
-MAX_NUEVOS = int(os.environ.get('MAX_NUEVOS', '40'))
+MAX_NUEVOS = int(os.environ.get('MAX_NUEVOS') or '40')
 
 MESES = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July',
          'August', 'September', 'October', 'November', 'December']
