@@ -78,6 +78,8 @@ jobs:
       - name: Buscar demandas nuevas en classaction.org
         env:
           MAX_NUEVOS: ${{ inputs.max_nuevos }}
+          # Respaldo cuando classaction.org rechaza la IP del runner.
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
         run: python3 tools/refresh-breach-lawsuits.py ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Regenerar las paginas y el sitemap
