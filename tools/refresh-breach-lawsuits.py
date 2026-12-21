@@ -99,20 +99,73 @@ def nombre_limpio(empresa):
 
 
 # --------------------------------------------------------------- red
-def bajar(url, intentos=3):
-    """GET con User-Agent de navegador. Devuelve el texto o None."""
+FIRECRAWL_API = 'https://api.firecrawl.dev/v2/scrape'
+FIRECRAWL_CLAVE = os.environ.get('FIRECRAWL_API_KEY', '').strip()
+
+
+def _bajar_directo(url, intentos=3):
+    """GET con User-Agent de navegador. Devuelve (texto, motivo_del_fallo)."""
+    motivo = None
     for i in range(intentos):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
             with urllib.request.urlopen(req, timeout=40) as r:
-                return r.read().decode('utf-8', 'replace')
+                return r.read().decode('utf-8', 'replace'), None
         except urllib.error.HTTPError as e:
             if e.code == 404:
+                return None, '404'
+            motivo = f'HTTP {e.code}'
+            time.sleep(2 * (i + 1))
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            motivo = f'{type(e).__name__}: {e}'
+            time.sleep(2 * (i + 1))
+    return None, motivo
+
+
+def _bajar_firecrawl(url, intentos=2):
+    """El HTML crudo via Firecrawl. classaction.org rechaza las IP de los
+    runners de GitHub (desde el 11/12/2026 todas las corridas programadas caian
+    al bajar el indice); Firecrawl sale desde otra red. Mismo HTML que la
+    descarga directa, asi que los parsers no cambian."""
+    if not FIRECRAWL_CLAVE:
+        return None
+    cuerpo = json.dumps({'url': url, 'formats': ['rawHtml'],
+                         'onlyMainContent': False, 'maxAge': 0}).encode()
+    req = urllib.request.Request(FIRECRAWL_API, data=cuerpo, headers={
+        'Content-Type': 'application/json',
+        'Authorization': f'Bearer {FIRECRAWL_CLAVE}',
+    })
+    for i in range(intentos):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                d = json.loads(r.read())
+            dd = d.get('data') or {}
+            estado = (dd.get('metadata') or {}).get('statusCode')
+            if estado == 404:
                 return None
-            time.sleep(2 * (i + 1))
-        except (urllib.error.URLError, TimeoutError, OSError):
-            time.sleep(2 * (i + 1))
+            h = dd.get('rawHtml') or dd.get('html')
+            if h:
+                return h
+            print(f'    firecrawl sin HTML (estado {estado}) en {url}', file=sys.stderr)
+        except urllib.error.HTTPError as e:
+            print(f'    firecrawl HTTP {e.code} en {url}', file=sys.stderr)
+            if e.code in (401, 402, 403):
+                return None
+        except Exception as e:
+            print(f'    firecrawl {e} en {url}', file=sys.stderr)
+        time.sleep(10 * (i + 1))
     return None
+
+
+def bajar(url, intentos=3):
+    """Directo primero (gratis); si la fuente lo rechaza, Firecrawl.
+    Devuelve el texto o None."""
+    h, motivo = _bajar_directo(url, intentos)
+    if h is not None or motivo == '404':
+        return h
+    print(f'    descarga directa fallo ({motivo}) en {url}; pruebo Firecrawl',
+          file=sys.stderr)
+    return _bajar_firecrawl(url)
 
 
 # --------------------------------------------------------------- parsers puros
@@ -308,7 +361,8 @@ def main():
     print(f'catalogo: {len(cao)} casos')
     indice = bajar(INDICE)
     if not indice:
-        sys.exit('no se pudo bajar el indice de classaction.org')
+        sys.exit('no se pudo bajar el indice de classaction.org '
+                 '(ni directo ni con Firecrawl; revisa FIRECRAWL_API_KEY)')
     listados = slugs_del_indice(indice)
     print(f'indice: {len(listados)} casos listados')
 
