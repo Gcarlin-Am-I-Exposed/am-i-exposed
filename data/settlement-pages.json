@@ -13156,6 +13156,19 @@
   "priority": "0.5"
  },
  {
+  "ruta": "/settlements/iso-claims-services/",
+  "empresa": "Iso Claims Services",
+  "tipo": "investigacion abierta",
+  "fondo": null,
+  "pago": null,
+  "plazo": null,
+  "abierto": false,
+  "sitio": null,
+  "en_hibp": false,
+  "lastmod": "2026-12-21",
+  "priority": "0.5"
+ },
+ {
   "ruta": "/settlements/issaqueena-pediatric-dentistry/",
   "empresa": "Issaqueena Pediatric Dentistry",
   "tipo": "investigacion abierta",
