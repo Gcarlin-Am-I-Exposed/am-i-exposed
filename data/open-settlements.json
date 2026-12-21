@@ -1,24 +1,5 @@
 [
  {
-  "empresa": "Kimco Staffing",
-  "nombre": "Kimco Staffing - Data Breach Class Action Settlement",
-  "cubre": "You may be included in this settlement if your personal information was exposed in the June 2023 Kimco Staffing data breach.",
-  "plazo": "2026-12-15",
-  "plazo_texto": "12/15/26",
-  "pago_por_persona": 5000,
-  "pago_texto": "Up to $5,000",
-  "fondo": null,
-  "comprobante": "no",
-  "sitio_reclamo": "kimcodatasettlement.com",
-  "caso": "Kimco Staffing - Data Breach Class Action Settlement",
-  "filtracion": true,
-  "fuente": "classaction.org",
-  "visto": "2026-12-09",
-  "visto_primero": "2026-10-19",
-  "en_tribunal": false,
-  "revisto": false
- },
- {
   "empresa": "Benworth Capital Partners",
   "nombre": "Benworth Capital data breach class action settlement",
   "cubre": "Individuals who received a data breach notice from Benworth Capital Partners informing them that their information may have been compromised in a data breach on May 18, 2025.",
@@ -338,7 +319,8 @@
   "fuente": "topclassactions",
   "visto": "2026-12-15",
   "visto_primero": "2026-12-15",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Cornwell Quality Tools",
@@ -489,7 +471,8 @@
   "fuente": "topclassactions",
   "visto": "2026-12-15",
   "visto_primero": "2026-12-08",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Johnson Controls Inc.",
@@ -621,7 +604,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-15",
   "visto_primero": "2026-12-15",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Millcreek Pediatrics",
@@ -639,7 +623,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-15",
   "visto_primero": "2026-12-15",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "International Coffee & Tea LLC",
@@ -657,7 +642,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-15",
   "visto_primero": "2026-12-09",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "North Memorial Healthcare",
@@ -675,7 +661,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-15",
   "visto_primero": "2026-12-15",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "CNHI",
@@ -693,7 +680,8 @@
   "fuente": "claimdepot",
   "visto": "2026-12-15",
   "visto_primero": "2026-12-15",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  },
  {
   "empresa": "Heritage Holdings",
@@ -844,6 +832,7 @@
   "fuente": "ftc",
   "visto": "2026-12-15",
   "visto_primero": "2026-10-13",
-  "en_tribunal": false
+  "en_tribunal": false,
+  "revisto": false
  }
 ]

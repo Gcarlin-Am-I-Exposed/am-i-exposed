@@ -1,8 +1,26 @@
 {
   "source": "https://www.ftc.gov/enforcement/refunds",
-  "generated": "2026-12-15T06:22:32Z",
+  "generated": "2026-12-21T18:42:26Z",
   "count": 76,
   "programs": [
+    {
+      "name": "NGL Settlement",
+      "url": "https://www.ftc.gov/enforcement/refunds/ngl-settlement",
+      "products": null,
+      "date": "December 2026",
+      "date_sort": "2026-12",
+      "administrator": "Rust Consulting, Inc.",
+      "phone": "1-800-351-7161"
+    },
+    {
+      "name": "accessiBe Settlement",
+      "url": "https://www.ftc.gov/enforcement/refunds/accessibe-settlement",
+      "products": null,
+      "date": "December 2026",
+      "date_sort": "2026-12",
+      "administrator": "Rust Consulting, Inc.",
+      "phone": "1-800-372-2368"
+    },
     {
       "name": "Leader Automotive Group Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/leader-automotive-group-refunds",
@@ -40,15 +58,6 @@
       "phone": "1-844-322-8146"
     },
     {
-      "name": "Pure Green Coffee Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/pure-green-coffee-refunds",
-      "products": null,
-      "date": "November 2026",
-      "date_sort": "2026-11",
-      "administrator": "Epiq Systems",
-      "phone": "1-877-839-1696"
-    },
-    {
       "name": "FloatMe Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/floatme-refunds",
       "products": null,
@@ -56,6 +65,15 @@
       "date_sort": "2026-11",
       "administrator": "Rust Consulting, Inc.",
       "phone": "1-833-637-4344"
+    },
+    {
+      "name": "Pure Green Coffee Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/pure-green-coffee-refunds",
+      "products": null,
+      "date": "November 2026",
+      "date_sort": "2026-11",
+      "administrator": "Epiq Systems",
+      "phone": "1-877-839-1696"
     },
     {
       "name": "Consumer Health Benefits Association Refunds",
@@ -112,15 +130,6 @@
       "phone": "1-855-744-1802"
     },
     {
-      "name": "Cleo AI Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/cleo-ai-refunds",
-      "products": null,
-      "date": "October 2026",
-      "date_sort": "2026-10",
-      "administrator": "Rust Consulting, Inc.",
-      "phone": "1-877-788-4958"
-    },
-    {
       "name": "Avast Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/avast-settlement",
       "products": null,
@@ -128,6 +137,15 @@
       "date_sort": "2026-10",
       "administrator": "Rust Consulting, Inc.",
       "phone": "1-866-290-0165"
+    },
+    {
+      "name": "Cleo AI Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/cleo-ai-refunds",
+      "products": null,
+      "date": "October 2026",
+      "date_sort": "2026-10",
+      "administrator": "Rust Consulting, Inc.",
+      "phone": "1-877-788-4958"
     },
     {
       "name": "GOAT Refunds",
@@ -274,15 +292,6 @@
       "phone": "1-844-804-3922"
     },
     {
-      "name": "Coulter Motor Company Settlement",
-      "url": "https://www.ftc.gov/enforcement/refunds/coulter-motor-company-settlement",
-      "products": null,
-      "date": "May 2026",
-      "date_sort": "2026-05",
-      "administrator": "JND Legal Administration",
-      "phone": "1-866-910-0913"
-    },
-    {
       "name": "National Landmark Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/national-landmark-refunds",
       "products": null,
@@ -292,13 +301,13 @@
       "phone": "1-844-804-5497"
     },
     {
-      "name": "ACRO Services Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/acro-services-refunds",
+      "name": "Coulter Motor Company Settlement",
+      "url": "https://www.ftc.gov/enforcement/refunds/coulter-motor-company-settlement",
       "products": null,
       "date": "May 2026",
       "date_sort": "2026-05",
       "administrator": "JND Legal Administration",
-      "phone": "1-877-753-2846"
+      "phone": "1-866-910-0913"
     },
     {
       "name": "SuperGoodDeals.com Refunds",
@@ -310,13 +319,13 @@
       "phone": "1-844-804-5352"
     },
     {
-      "name": "NGL Settlement",
-      "url": "https://www.ftc.gov/enforcement/refunds/ngl-settlement",
+      "name": "ACRO Services Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/acro-services-refunds",
       "products": null,
-      "date": "April 2026",
-      "date_sort": "2026-04",
-      "administrator": "Rust Consulting, Inc.",
-      "phone": "1-800-351-7161"
+      "date": "May 2026",
+      "date_sort": "2026-05",
+      "administrator": "JND Legal Administration",
+      "phone": "1-877-753-2846"
     },
     {
       "name": "Credit Karma Settlement",
@@ -517,15 +526,6 @@
       "phone": "1-888-304-0228"
     },
     {
-      "name": "BetterHelp Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/betterhelp-refunds",
-      "products": null,
-      "date": "April 2025",
-      "date_sort": "2025-04",
-      "administrator": null,
-      "phone": "1-833-637-4774"
-    },
-    {
       "name": "Vroom Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/vroom-refunds",
       "products": null,
@@ -580,15 +580,6 @@
       "phone": "1-833-472-1996"
     },
     {
-      "name": "Warrior Trading Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/warrior-trading-refunds",
-      "products": null,
-      "date": "November 2024",
-      "date_sort": "2024-11",
-      "administrator": "JND Legal Administration",
-      "phone": "1-844-633-0694"
-    },
-    {
       "name": "MyScore Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/myscore-refunds",
       "products": null,
@@ -596,6 +587,15 @@
       "date_sort": "2024-11",
       "administrator": "Simpluris",
       "phone": "1-844-804-5464"
+    },
+    {
+      "name": "Warrior Trading Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/warrior-trading-refunds",
+      "products": null,
+      "date": "November 2024",
+      "date_sort": "2024-11",
+      "administrator": "JND Legal Administration",
+      "phone": "1-844-633-0694"
     },
     {
       "name": "Rejuvica Refunds",

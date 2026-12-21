@@ -156,19 +156,6 @@
   "priority": "0.9"
  },
  {
-  "ruta": "/settlements/kimco-staffing/",
-  "empresa": "Kimco Staffing",
-  "tipo": "abierto",
-  "fondo": null,
-  "pago": 5000,
-  "plazo": "2026-12-15",
-  "abierto": false,
-  "sitio": "kimcodatasettlement.com",
-  "en_hibp": false,
-  "lastmod": "2026-12-21",
-  "priority": "0.9"
- },
- {
   "ruta": "/settlements/hyundai-kia/",
   "empresa": "Hyundai Kia",
   "tipo": "abierto",
