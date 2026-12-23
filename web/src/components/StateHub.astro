@@ -20,7 +20,7 @@ const alternates = [
   { hreflang: 'x-default', href: `${DOM}/settlements/state/` },
 ];
 
-const states = settlementStates();
+const states = settlementStates().slice().sort((a, b) => a.name.localeCompare(b.name, nloc));
 const totalStates = states.length.toLocaleString(nloc);
 
 const t = es
