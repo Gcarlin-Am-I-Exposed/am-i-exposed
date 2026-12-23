@@ -79,6 +79,7 @@ const desc = es
 
 const t = es
   ? {
+      settlements: 'Acuerdos',
       checkEmail: 'Revisa mi email',
       eyebrow: 'Acuerdos abiertos',
       h1: 'Los acuerdos que las empresas están pagando ahora mismo.',
@@ -92,6 +93,7 @@ const t = es
         'No somos un bufete de abogados y no presentamos reclamos por ti. No estamos afiliados al tribunal ni al administrador del acuerdo. El administrador decide la elegibilidad.',
     }
   : {
+      settlements: 'Settlements',
       checkEmail: 'Check my email',
       eyebrow: 'Open settlements',
       h1: 'The settlements companies are paying right now.',
@@ -117,6 +119,7 @@ const t = es
     <div class="wrap">
       <a class="brand" href={homeHref}><svg aria-hidden="true"><use href="#m2a" /></svg><span>Am I Exposed?</span></a>
       <nav>
+        <a href={`${base}/settlements/`}>{t.settlements}</a>
         <a href={homeHref}>{t.checkEmail}</a>
       </nav>
     </div>
