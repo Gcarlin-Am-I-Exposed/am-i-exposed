@@ -29,13 +29,18 @@ a { color: var(--link); }
 .full { width: 100%; }
 
 /* header */
-.head { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 5; }
+.head { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 30; }
 .head .wrap { display: flex; align-items: center; gap: 14px; min-height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; }
 .brand svg { width: 30px; height: 30px; flex: none; }
+.brand span { white-space: nowrap; }
 .head nav { margin-left: auto; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
 .head nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
 .head nav a:hover { color: var(--gold-deep); }
+/* Mobile hamburger (injected by /js/nav.js; hidden on desktop and when JS is off). */
+.nav-burger { display: none; margin-left: auto; width: 42px; height: 42px; padding: 0; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--rule); border-radius: 10px; color: var(--ink); cursor: pointer; }
+.nav-burger:hover { border-color: var(--gold-deep); color: var(--gold-deep); }
+.nav-burger svg { width: 22px; height: 22px; display: block; }
 .lang { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--pill); overflow: hidden; font-weight: 600; font-size: 13px; }
 .lang a { color: var(--muted); padding: 7px 13px; text-decoration: none; min-height: 34px; display: inline-flex; align-items: center; }
 .lang a[aria-current="true"] { background: var(--ink); color: var(--paper); }
@@ -121,6 +126,19 @@ a { color: var(--link); }
   .price { grid-template-columns: 1fr; }
   .searchbar { flex-direction: column; }
   .searchbar .btn { width: 100%; }
+  /* Collapse the header nav into a hamburger dropdown (only once JS has added
+     .has-burger; without JS the nav stays inline so it never disappears). */
+  .head.has-burger .nav-burger { display: inline-flex; }
+  .head.has-burger nav {
+    display: none; margin-left: 0;
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0; flex-wrap: nowrap;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+    box-shadow: 0 12px 24px rgba(22, 18, 14, .10); padding: 6px 0;
+  }
+  .head.has-burger nav[data-open] { display: flex; }
+  .head.has-burger nav a { padding: 13px 20px; font-size: 16px; }
+  .head.has-burger nav .lang { margin: 8px 20px; align-self: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sweep, .smil * { animation: none !important; }
