@@ -10,11 +10,6 @@ export interface DHSummary {
   top_sectors: [string, number][]; gov: number; sources: string[];
 }
 
-export interface DHItem {
-  victim: string; group: string; sector: string; country: string;
-  status: string; type: string; source: string; sourceUrl: string;
-}
-
 function root(file: string): string {
   return join(process.cwd(), '..', file);
 }
@@ -25,19 +20,22 @@ export function loadSummary(): DHSummary {
   return _sum!;
 }
 
-export function loadTodayItems(date: string): DHItem[] {
+// Trimmed row layout shared with the public radar dashboard client:
+// [victim, group, sector, country, status, type, day, sourceUrl].
+export type RadarRow = [string, string, string, string, string, string, string, string];
+
+export function loadAllRadar(): RadarRow[] {
   const all = JSON.parse(readFileSync(root('data/radar.json'), 'utf-8')).items as any[];
   return all
-    .filter((it) => it.day === date)
-    .map((it) => ({
-      victim: String(it.victim || '').trim(),
-      group: String(it.group || '').trim(),
-      sector: String(it.sector || '').trim(),
-      country: String(it.country || '').trim(),
-      status: String(it.status || '').trim(),
-      type: String(it.type || '').trim(),
-      source: String(it.source || '').trim(),
-      sourceUrl: /^https?:\/\//i.test(it.sourceUrl || '') ? it.sourceUrl : '',
-    }))
-    .filter((it) => it.victim);
+    .filter((it) => it.victim)
+    .map((it): RadarRow => [
+      String(it.victim || '').trim(),
+      String(it.group || '').trim(),
+      String(it.sector || '').trim(),
+      String(it.country || '').trim(),
+      String(it.status || '').trim(),
+      String(it.type || '').trim(),
+      String(it.day || '').trim(),
+      /^https?:\/\//i.test(it.sourceUrl || '') ? it.sourceUrl : '',
+    ]);
 }
