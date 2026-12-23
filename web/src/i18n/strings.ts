@@ -10,6 +10,7 @@ export interface HomeStrings {
   metaDesc: string;
   navHow: string;
   navSettle: string;
+  navRadar: string;
   navPrice: string;
   heroTitle: string;
   heroSub: string;
@@ -64,6 +65,7 @@ export const strings: Record<Lang, HomeStrings> = {
       "Check your email against known data breaches and the settlements they led to. Free, we don't store your email.",
     navHow: 'How it works',
     navSettle: 'Open settlements',
+    navRadar: 'Ransomware radar',
     navPrice: 'Pricing',
     heroTitle: 'You may be owed money — and nobody told you!',
     heroSub:
@@ -120,6 +122,7 @@ export const strings: Record<Lang, HomeStrings> = {
       'Revisa tu email en filtraciones conocidas y en los acuerdos que pagaron por ellas. Gratis, no guardamos tu email.',
     navHow: 'Cómo funciona',
     navSettle: 'Acuerdos abiertos',
+    navRadar: 'Radar de ransomware',
     navPrice: 'Precios',
     heroTitle: 'Puede que te deban dinero. ¡Y nadie te avisó!',
     heroSub:

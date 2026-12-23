@@ -67,6 +67,7 @@ const exampleFlag = lang === 'es'
     <nav>
       <a href={`${homeHref}#how`}>{t.navHow}</a>
       <a href={`${homeHref}#open`}>{t.navSettle}</a>
+      <a href={lang === 'es' ? '/es/daily-hack/' : '/daily-hack/'}>{t.navRadar}</a>
       <a href={`${homeHref}#price`}>{t.navPrice}</a>
       <span class="lang">
         <a href="/" aria-current={lang === 'en' ? 'true' : 'false'}>EN</a>
