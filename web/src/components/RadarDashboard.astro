@@ -109,7 +109,10 @@ const t = es
       <div class="rd-hero-row">
         <div>
           <h1>{t.h1}</h1>
-          <p class="rd-take" id="rd-take" set:html={`<b>${fmt(seedTotal)}</b> ${es ? 'víctimas publicadas en los últimos 30 días' : 'victims published in the last 30 days'}; <b>${fmt(seedUs)}</b> ${es ? 'en Estados Unidos' : 'in the United States'}.${topGroups.length ? ` ${es ? 'El grupo más activo fue' : 'The most active group was'} <b>${tc(topGroups[0][0])}</b> ${es ? 'con' : 'with'} <b>${fmt(topGroups[0][1])}</b>.` : ''}`} />
+          <p class="rd-take" id="rd-take">
+            <b>{fmt(seedTotal)}</b>{es ? ' víctimas publicadas en los últimos 30 días; ' : ' victims published in the last 30 days; '}<b>{fmt(seedUs)}</b>{es ? ' en Estados Unidos.' : ' in the United States.'}
+            {topGroups.length > 0 && (<Fragment>{es ? ' El grupo más activo fue ' : ' The most active group was '}<b>{tc(topGroups[0][0])}</b>{es ? ' con ' : ' with '}<b>{fmt(topGroups[0][1])}</b>.</Fragment>)}
+          </p>
         </div>
         <div class="rd-seg" id="rd-seg-per" role="group" aria-label={t.periodLabel}>
           <button type="button" data-p="7">{t.p7}</button>
