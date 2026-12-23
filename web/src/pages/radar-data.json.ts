@@ -3,9 +3,9 @@
 // allowed by the site CSP connect-src 'self'. Regenerated on every build from
 // data/radar.json, so it stays in step with the daily pipeline.
 import type { APIRoute } from 'astro';
-import { loadAllRadar } from '../lib/dailyhack';
+import { loadRadarPayload } from '../lib/dailyhack';
 
 export const GET: APIRoute = () =>
-  new Response(JSON.stringify(loadAllRadar()), {
+  new Response(JSON.stringify(loadRadarPayload()), {
     headers: { 'content-type': 'application/json; charset=utf-8' },
   });

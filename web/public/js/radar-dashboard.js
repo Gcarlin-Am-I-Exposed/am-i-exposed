@@ -59,10 +59,26 @@
   var elCount = document.getElementById('rd-count');
   var tip = document.getElementById('rd-tip');
 
+  // Compact columnar payload { d: sorted dates, r: packed rows }. Unpack each
+  // row back into the [victim, group, sector, country, status, type, day, url]
+  // shape the rest of this file expects: status/type are 0/1, day is an index
+  // into d, and url 0 means "the row's own RansomLook group page".
+  var RL_BASE = 'https://www.ransomlook.io/group/';
   fetch('/radar-data.json', { credentials: 'omit' })
     .then(function (r) { return r.json(); })
-    .then(function (rows) {
-      ALL = Array.isArray(rows) ? rows : [];
+    .then(function (data) {
+      var days = (data && data.d) || [];
+      var packed = (data && data.r) || [];
+      ALL = packed.map(function (row) {
+        var g = row[G], u = row[URL];
+        return [
+          row[V], g, row[SEC], row[C],
+          row[ST] ? 'verificado' : 'reclamado',
+          row[TY] ? 'filtracion' : 'ransomware',
+          days[row[DAY]] || '',
+          u === 0 ? RL_BASE + encodeURIComponent(g) : u,
+        ];
+      });
       maxDay = ALL.reduce(function (m, r) { return r[DAY] > m ? r[DAY] : m; }, '');
       buildOptions();
       wire();
