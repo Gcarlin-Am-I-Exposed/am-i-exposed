@@ -13,8 +13,8 @@
   // Trimmed row layout (see loadAllRadar in src/lib/dailyhack.ts).
   var V = 0, G = 1, SEC = 2, C = 3, ST = 4, TY = 5, DAY = 6, URL = 7;
 
-  var CN_ES = { US: 'Estados Unidos', GB: 'Reino Unido', CA: 'Canadá', FR: 'Francia', DE: 'Alemania', ES: 'España', IT: 'Italia', BR: 'Brasil', AU: 'Australia', NL: 'Países Bajos', IN: 'India', JP: 'Japón', MX: 'México', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Perú', RU: 'Rusia', CN: 'China', SE: 'Suecia', CH: 'Suiza', BE: 'Bélgica', AT: 'Austria', PL: 'Polonia', PT: 'Portugal', IE: 'Irlanda', NO: 'Noruega', DK: 'Dinamarca', FI: 'Finlandia', NZ: 'Nueva Zelanda', ZA: 'Sudáfrica', AE: 'Emiratos Árabes Unidos', SA: 'Arabia Saudita', SG: 'Singapur', TH: 'Tailandia', MY: 'Malasia', ID: 'Indonesia', TR: 'Turquía', IL: 'Israel', TW: 'Taiwán', KR: 'Corea del Sur', HK: 'Hong Kong', PH: 'Filipinas', VN: 'Vietnam', GR: 'Grecia', CZ: 'Chequia', RO: 'Rumania', HU: 'Hungría', EG: 'Egipto', NG: 'Nigeria' };
-  var CN_EN = { US: 'United States', GB: 'United Kingdom', CA: 'Canada', FR: 'France', DE: 'Germany', ES: 'Spain', IT: 'Italy', BR: 'Brazil', AU: 'Australia', NL: 'Netherlands', IN: 'India', JP: 'Japan', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', RU: 'Russia', CN: 'China', SE: 'Sweden', CH: 'Switzerland', BE: 'Belgium', AT: 'Austria', PL: 'Poland', PT: 'Portugal', IE: 'Ireland', NO: 'Norway', DK: 'Denmark', FI: 'Finland', NZ: 'New Zealand', ZA: 'South Africa', AE: 'United Arab Emirates', SA: 'Saudi Arabia', SG: 'Singapore', TH: 'Thailand', MY: 'Malaysia', ID: 'Indonesia', TR: 'Turkey', IL: 'Israel', TW: 'Taiwan', KR: 'South Korea', HK: 'Hong Kong', PH: 'Philippines', VN: 'Vietnam', GR: 'Greece', CZ: 'Czechia', RO: 'Romania', HU: 'Hungary', EG: 'Egypt', NG: 'Nigeria' };
+  var CN_ES = { US: 'Estados Unidos', GB: 'Reino Unido', CA: 'Canadá', FR: 'Francia', DE: 'Alemania', ES: 'España', IT: 'Italia', BR: 'Brasil', AU: 'Australia', NL: 'Países Bajos', IN: 'India', JP: 'Japón', MX: 'México', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Perú', RU: 'Rusia', CN: 'China', SE: 'Suecia', CH: 'Suiza', BE: 'Bélgica', AT: 'Austria', PL: 'Polonia', PT: 'Portugal', IE: 'Irlanda', NO: 'Noruega', DK: 'Dinamarca', FI: 'Finlandia', NZ: 'Nueva Zelanda', ZA: 'Sudáfrica', AE: 'Emiratos Árabes Unidos', SA: 'Arabia Saudita', SG: 'Singapur', TH: 'Tailandia', MY: 'Malasia', ID: 'Indonesia', TR: 'Turquía', IL: 'Israel', TW: 'Taiwán', KR: 'Corea del Sur', HK: 'Hong Kong', PH: 'Filipinas', VN: 'Vietnam', GR: 'Grecia', CZ: 'Chequia', RO: 'Rumania', HU: 'Hungría', EG: 'Egipto', NG: 'Nigeria', BD: 'Bangladés', BG: 'Bulgaria', BO: 'Bolivia', CR: 'Costa Rica', DO: 'República Dominicana', EC: 'Ecuador', GA: 'Gabón', JM: 'Jamaica', KE: 'Kenia', KW: 'Kuwait', MA: 'Marruecos', PA: 'Panamá', PK: 'Pakistán', PR: 'Puerto Rico', PY: 'Paraguay', QA: 'Catar', SK: 'Eslovaquia', SV: 'El Salvador', TT: 'Trinidad y Tobago', UA: 'Ucrania', UY: 'Uruguay', VE: 'Venezuela' };
+  var CN_EN = { US: 'United States', GB: 'United Kingdom', CA: 'Canada', FR: 'France', DE: 'Germany', ES: 'Spain', IT: 'Italy', BR: 'Brazil', AU: 'Australia', NL: 'Netherlands', IN: 'India', JP: 'Japan', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', RU: 'Russia', CN: 'China', SE: 'Sweden', CH: 'Switzerland', BE: 'Belgium', AT: 'Austria', PL: 'Poland', PT: 'Portugal', IE: 'Ireland', NO: 'Norway', DK: 'Denmark', FI: 'Finland', NZ: 'New Zealand', ZA: 'South Africa', AE: 'United Arab Emirates', SA: 'Saudi Arabia', SG: 'Singapore', TH: 'Thailand', MY: 'Malaysia', ID: 'Indonesia', TR: 'Turkey', IL: 'Israel', TW: 'Taiwan', KR: 'South Korea', HK: 'Hong Kong', PH: 'Philippines', VN: 'Vietnam', GR: 'Greece', CZ: 'Czechia', RO: 'Romania', HU: 'Hungary', EG: 'Egypt', NG: 'Nigeria', BD: 'Bangladesh', BG: 'Bulgaria', BO: 'Bolivia', CR: 'Costa Rica', DO: 'Dominican Republic', EC: 'Ecuador', GA: 'Gabon', JM: 'Jamaica', KE: 'Kenya', KW: 'Kuwait', MA: 'Morocco', PA: 'Panama', PK: 'Pakistan', PR: 'Puerto Rico', PY: 'Paraguay', QA: 'Qatar', SK: 'Slovakia', SV: 'El Salvador', TT: 'Trinidad and Tobago', UA: 'Ukraine', UY: 'Uruguay', VE: 'Venezuela' };
 
   var STR = {
     es: {
@@ -107,15 +107,16 @@
       o.value = sectors[i]; o.textContent = tc(sectors[i]);
       sectorSel.appendChild(o);
     }
+    var byName = function (a, b) { return a.localeCompare(b, lang); };
     var lc = document.getElementById('rd-l-country');
-    var countries = freq(C);
+    var countries = freq(C).map(cn).sort(byName);
     for (var j = 0; j < countries.length; j++) {
-      var oc = document.createElement('option'); oc.value = cn(countries[j]); lc.appendChild(oc);
+      var oc = document.createElement('option'); oc.value = countries[j]; lc.appendChild(oc);
     }
     var lg = document.getElementById('rd-l-group');
-    var groups = freq(G);
+    var groups = freq(G).map(tc).sort(byName);
     for (var k = 0; k < groups.length; k++) {
-      var og = document.createElement('option'); og.value = tc(groups[k]); lg.appendChild(og);
+      var og = document.createElement('option'); og.value = groups[k]; lg.appendChild(og);
     }
   }
 
