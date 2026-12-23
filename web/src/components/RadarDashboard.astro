@@ -1,0 +1,291 @@
+---
+import { loadSummary, loadAllRadar } from '../lib/dailyhack';
+
+interface Props { lang?: 'en' | 'es'; }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const home = es ? '/es/' : '/';
+
+const s = loadSummary();
+const rows = loadAllRadar();
+
+// Server-side seed so the first paint (and no-JS / crawler view) shows real
+// numbers for the default 30-day window. The client script recomputes the same
+// values from /radar-data.json and then enables filtering. Nothing is invented.
+const V = 0, G = 1, SEC = 2, C = 3, ST = 4, DAY = 6, URL = 7;
+const maxDay = rows.reduce((m, r) => (r[DAY] > m ? r[DAY] : m), '');
+function minusDays(day: string, n: number): string {
+  const d = new Date(day + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() - n + 1);
+  return d.toISOString().slice(0, 10);
+}
+const cut30 = maxDay ? minusDays(maxDay, 30) : '';
+const win = rows.filter((r) => r[DAY] >= cut30);
+
+const CN: Record<string, string> = es
+  ? { US: 'Estados Unidos', GB: 'Reino Unido', CA: 'Canadá', FR: 'Francia', DE: 'Alemania', ES: 'España', IT: 'Italia', BR: 'Brasil', AU: 'Australia', NL: 'Países Bajos', IN: 'India', MX: 'México', PE: 'Perú' }
+  : { US: 'United States', GB: 'United Kingdom', CA: 'Canada', FR: 'France', DE: 'Germany', ES: 'Spain', IT: 'Italy', BR: 'Brazil', AU: 'Australia', NL: 'Netherlands', IN: 'India', MX: 'Mexico', PE: 'Peru' };
+const cn = (c: string) => (c ? CN[c] || c : '');
+const tc = (x: string) => (!x ? '' : x.replace(/\b\w/g, (c) => c.toUpperCase()));
+const realGroup = (g: string) => (g && !/^[-\u2013\u2014]+$/.test(g) ? g : '');
+const isVer = (r: string[]) => /^verif|^confirm/.test(r[ST]);
+const fmt = (n: number) => n.toLocaleString(es ? 'es' : 'en');
+
+function topList(src: string[][], idx: number): [string, number][] {
+  const m = new Map<string, number>();
+  for (const r of src) {
+    const v = idx === G ? realGroup(r[G]) : r[idx];
+    if (!v) continue;
+    m.set(v, (m.get(v) || 0) + 1);
+  }
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+const seedTotal = win.length;
+const seedUs = win.filter((r) => r[C] === 'US').length;
+const seedVer = win.filter(isVer).length;
+const seedGov = win.filter((r) => /gobierno|defensa|gov/i.test(r[SEC])).length;
+const seedGroups = new Set(win.map((r) => realGroup(r[G])).filter(Boolean)).size;
+const topGroups = topList(win, G).slice(0, 10);
+const topSectors = topList(win, SEC).slice(0, 10);
+const topCountries = topList(win, C).slice(0, 10);
+const seedRows = win.slice().sort((a, b) => (b[DAY] < a[DAY] ? -1 : b[DAY] > a[DAY] ? 1 : 0)).slice(0, 60);
+
+const t = es
+  ? {
+      eyebrow: 'Radar diario',
+      h1: 'Quién fue hackeado hoy',
+      periodLabel: 'Periodo', p7: '7 días', p30: '30 días', pAll: 'Todo',
+      search: 'Buscar empresa, país o grupo…', fCountry: 'País', fSector: 'Sector', fGroup: 'Grupo',
+      fStatus: 'Estado', fType: 'Tipo', optClaimed: 'Reclamado', optVerified: 'Verificado',
+      optRansom: 'Ransomware', optLeak: 'Filtración', reset: 'Limpiar',
+      kTotal: 'Víctimas publicadas', kUs: 'En Estados Unidos', kVerif: 'Verificadas',
+      kGov: 'Entidades de gobierno', kGroups: 'Grupos activos',
+      hDaily: 'Víctimas por día', nDaily: 'Estados Unidos frente al resto del mundo, en el periodo elegido.',
+      lgUs: 'Estados Unidos', lgRest: 'Resto del mundo',
+      hSectors: 'Industrias más atacadas', nSectors: 'Víctimas por sector, top 10.',
+      hCountries: 'Países más atacados', nCountries: 'Top 10; Estados Unidos resaltado.',
+      hGroups: 'Grupos más activos', nGroups: 'Víctimas por grupo, top 10. La parte oscura son víctimas en Estados Unidos.',
+      hCases: 'Casos', nCases: 'Lo que un grupo publica es una afirmación, no una confirmación. Cada caso enlaza a su fuente.',
+      thDate: 'Fecha', thVictim: 'Víctima', thCountry: 'País', thSector: 'Industria', thGroup: 'Grupo', thStatus: 'Estado', thSource: 'Fuente',
+      empty: 'No hay casos con esos filtros.',
+      hEmail: '¿Y tu email?',
+      pEmail: 'Cuando una de estas empresas pierde una base de datos, los emails y contraseñas terminan circulando. La revisión es gratis, no necesita cuenta ni tarjeta, y tu email no se guarda.',
+      ctaEmail: 'Revisar si mi email se filtró',
+      hAccuse: 'Informamos, no acusamos',
+      pAccuse1: 'Cada caso de esta página viene de lo que un grupo criminal publicó en su propio sitio de filtraciones, según lo registran rastreadores públicos, de una filtración verificada por Have I Been Pwned, o de la prensa. Que una empresa aparezca aquí significa que alguien afirmó un ataque: no es un veredicto, no prueba que la empresa haya hecho algo malo, y no prueba que tus datos estén circulando.',
+      pAccuse2: 'No verificamos de forma independiente ninguna de esas afirmaciones, no alojamos datos filtrados, y no publicamos nada de lo que los grupos dicen tener. Cada fila indica su estado y enlaza a su fuente para que lo compruebes tú mismo.',
+      claimed: 'Reclamado', verified: 'Verificado', dash: '—',
+    }
+  : {
+      eyebrow: 'Daily radar',
+      h1: 'Who got hacked today',
+      periodLabel: 'Period', p7: '7 days', p30: '30 days', pAll: 'All',
+      search: 'Search company, country or group…', fCountry: 'Country', fSector: 'Sector', fGroup: 'Group',
+      fStatus: 'Status', fType: 'Type', optClaimed: 'Claimed', optVerified: 'Verified',
+      optRansom: 'Ransomware', optLeak: 'Data leak', reset: 'Reset',
+      kTotal: 'Victims published', kUs: 'In the United States', kVerif: 'Verified',
+      kGov: 'Government entities', kGroups: 'Active groups',
+      hDaily: 'Victims per day', nDaily: 'United States versus the rest of the world, over the selected period.',
+      lgUs: 'United States', lgRest: 'Rest of the world',
+      hSectors: 'Most-attacked industries', nSectors: 'Victims by sector, top 10.',
+      hCountries: 'Most-attacked countries', nCountries: 'Top 10; United States highlighted.',
+      hGroups: 'Most active groups', nGroups: "Victims per group, top 10. The dark part is victims in the United States.",
+      hCases: 'Cases', nCases: "What a group publishes is a claim, not a confirmation. Each case links to its source.",
+      thDate: 'Date', thVictim: 'Victim', thCountry: 'Country', thSector: 'Industry', thGroup: 'Group', thStatus: 'Status', thSource: 'Source',
+      empty: 'No cases match those filters.',
+      hEmail: 'What about your email?',
+      pEmail: 'When one of these companies loses a database, the emails and passwords end up circulating. The check is free, needs no account and no card, and your email is not stored.',
+      ctaEmail: 'Check if my email was leaked',
+      hAccuse: 'We report, we do not accuse',
+      pAccuse1: "Every case on this page comes from what a criminal group published on its own leak site, as recorded by public trackers, from a breach verified by Have I Been Pwned, or from the press. A company appearing here means someone claimed an attack: it is not a verdict, it does not prove the company did anything wrong, and it does not prove your data is circulating.",
+      pAccuse2: 'We do not independently verify any of those claims, we do not host leaked data, and we publish none of what the groups say they hold. Every row states its status and links to its source so you can check it yourself.',
+      claimed: 'Claimed', verified: 'Verified', dash: '—',
+    };
+---
+<div id="rd-root" data-lang={lang}>
+  <header class="rd-hero full">
+    <div class="wrap">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <div class="rd-hero-row">
+        <div>
+          <h1>{t.h1}</h1>
+          <p class="rd-take" id="rd-take" set:html={`<b>${fmt(seedTotal)}</b> ${es ? 'víctimas publicadas en los últimos 30 días' : 'victims published in the last 30 days'}; <b>${fmt(seedUs)}</b> ${es ? 'en Estados Unidos' : 'in the United States'}.${topGroups.length ? ` ${es ? 'El grupo más activo fue' : 'The most active group was'} <b>${tc(topGroups[0][0])}</b> ${es ? 'con' : 'with'} <b>${fmt(topGroups[0][1])}</b>.` : ''}`} />
+        </div>
+        <div class="rd-seg" id="rd-seg-per" role="group" aria-label={t.periodLabel}>
+          <button type="button" data-p="7">{t.p7}</button>
+          <button type="button" data-p="30" aria-pressed="true">{t.p30}</button>
+          <button type="button" data-p="0">{t.pAll}</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="rd-filters">
+    <div class="wrap">
+      <div class="rd-frow">
+        <input class="rd-search" id="rd-f-search" type="search" placeholder={t.search} autocomplete="off" aria-label={t.search} />
+        <input id="rd-f-country" list="rd-l-country" placeholder={t.fCountry} autocomplete="off" aria-label={t.fCountry} />
+        <datalist id="rd-l-country"></datalist>
+        <select id="rd-f-sector" aria-label={t.fSector}><option value="">{t.fSector}</option></select>
+        <input id="rd-f-group" list="rd-l-group" placeholder={t.fGroup} autocomplete="off" aria-label={t.fGroup} />
+        <datalist id="rd-l-group"></datalist>
+        <select id="rd-f-status" aria-label={t.fStatus}><option value="">{t.fStatus}</option><option value="reclamado">{t.optClaimed}</option><option value="verificado">{t.optVerified}</option></select>
+        <select id="rd-f-type" aria-label={t.fType}><option value="">{t.fType}</option><option value="ransomware">{t.optRansom}</option><option value="filtracion">{t.optLeak}</option></select>
+        <button class="rd-reset" id="rd-f-reset" type="button">{t.reset}</button>
+        <span class="rd-count" id="rd-count"></span>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap rd-main">
+    <div class="rd-kpis">
+      <div class="rd-kpi"><div class="rd-n" id="rd-k-total">{fmt(seedTotal)}</div><div class="rd-l">{t.kTotal}</div></div>
+      <div class="rd-kpi"><div class="rd-n" id="rd-k-us">{fmt(seedUs)}</div><div class="rd-l">{t.kUs}</div></div>
+      <div class="rd-kpi"><div class="rd-n" id="rd-k-verif">{fmt(seedVer)}</div><div class="rd-l">{t.kVerif}</div></div>
+      <div class="rd-kpi"><div class="rd-n" id="rd-k-gov">{fmt(seedGov)}</div><div class="rd-l">{t.kGov}</div></div>
+      <div class="rd-kpi"><div class="rd-n" id="rd-k-groups">{fmt(seedGroups)}</div><div class="rd-l">{t.kGroups}</div></div>
+    </div>
+
+    <section class="rd-card">
+      <h2>{t.hDaily}</h2>
+      <p class="rd-note">{t.nDaily}</p>
+      <div class="rd-legend"><span><i style="background:var(--coin)"></i>{t.lgUs}</span><span><i style="background:var(--rd-bar-muted)"></i>{t.lgRest}</span></div>
+      <svg id="rd-daily" viewBox="0 0 900 230" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="rd-dx"><span id="rd-dx0"></span><span id="rd-dx1"></span></div>
+    </section>
+
+    <div class="rd-grid2">
+      <section class="rd-card">
+        <h2>{t.hSectors}</h2><p class="rd-note">{t.nSectors}</p>
+        <div class="rd-bars" id="rd-r-sector">
+          <ul class="rd-fallback">{topSectors.map(([k, n]) => <li><span>{tc(k)}</span><span class="rd-v">{fmt(n)}</span></li>)}</ul>
+        </div>
+      </section>
+      <section class="rd-card">
+        <h2>{t.hCountries}</h2><p class="rd-note">{t.nCountries}</p>
+        <div class="rd-bars" id="rd-r-country">
+          <ul class="rd-fallback">{topCountries.map(([k, n]) => <li><span>{cn(k) || k}</span><span class="rd-v">{fmt(n)}</span></li>)}</ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="rd-card">
+      <h2>{t.hGroups}</h2><p class="rd-note">{t.nGroups}</p>
+      <div class="rd-bars" id="rd-r-group">
+        <ul class="rd-fallback">{topGroups.map(([k, n]) => <li><span>{tc(k)}</span><span class="rd-v">{fmt(n)}</span></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="rd-card rd-casecard">
+      <h2>{t.hCases}</h2>
+      <p class="rd-note">{t.nCases}</p>
+      <div class="rd-tablewrap">
+        <table class="rd-table">
+          <thead><tr><th class="rd-thide">{t.thDate}</th><th>{t.thVictim}</th><th class="rd-thide">{t.thCountry}</th><th class="rd-thide">{t.thSector}</th><th>{t.thGroup}</th><th>{t.thStatus}</th><th>{t.thSource}</th></tr></thead>
+          <tbody id="rd-tbody">
+            {seedRows.map((r) => {
+              const vr = isVer(r); const gp = realGroup(r[G]);
+              return (
+                <tr>
+                  <td class="rd-thide rd-muted rd-num">{r[DAY]}</td>
+                  <td class="rd-vic">{r[V]}</td>
+                  <td class="rd-thide">{cn(r[C]) || t.dash}</td>
+                  <td class="rd-thide">{tc(r[SEC]) || t.dash}</td>
+                  <td>{gp ? tc(gp) : t.dash}</td>
+                  <td><span class={`rd-chip ${vr ? 'ok' : 'chk'}`}>{vr ? t.verified : t.claimed}</span></td>
+                  <td>{r[URL] ? <a href={r[URL]} rel="nofollow noopener" target="_blank">RansomLook</a> : <span class="rd-muted">{t.dash}</span>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <button class="rd-more" id="rd-more" type="button" hidden></button>
+      <div class="rd-emptymsg" id="rd-empty" hidden>{t.empty}</div>
+    </section>
+
+    <section class="rd-cta-wrap">
+      <div class="cta">
+        <h2 style="margin-top:0">{t.hEmail}</h2>
+        <p>{t.pEmail}</p>
+        <a class="btn primary" href={home}>{t.ctaEmail}</a>
+      </div>
+    </section>
+
+    <div class="note">
+      <h3 style="margin:0 0 6px">{t.hAccuse}</h3>
+      <p>{t.pAccuse1}</p>
+      <p>{t.pAccuse2}</p>
+    </div>
+  </main>
+</div>
+<div class="rd-tip" id="rd-tip"></div>
+<script src="/js/radar-dashboard.js" defer></script>
+
+<style is:global>
+  #rd-root { --rd-bar-muted: #E7D9C2; --rd-grid: #EFE7D9; }
+  .rd-hero { border-bottom: 1px solid var(--rule); background: radial-gradient(120% 80% at 50% -10%, #fff 0%, var(--paper) 60%); padding: 26px 0 20px; }
+  .rd-hero-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+  .rd-hero h1 { margin: 6px 0 8px; }
+  .rd-take { color: var(--muted); max-width: 66ch; margin: 0; }
+  .rd-take b { color: var(--ink); font-weight: 700; }
+  .rd-seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .rd-seg button { font: 600 13px var(--font-ui, inherit); background: transparent; color: var(--muted); border: 0; padding: 9px 14px; cursor: pointer; }
+  .rd-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .rd-filters { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule); padding: 11px 0; }
+  .rd-frow { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .rd-frow input, .rd-frow select { font: 14px var(--font-ui, inherit); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; min-height: 40px; padding: 0 12px; }
+  .rd-frow input:focus, .rd-frow select:focus { outline: 2px solid var(--gold-deep); border-color: var(--gold-deep); }
+  .rd-search { flex: 1 1 200px; min-width: 160px; }
+  .rd-frow #rd-f-country, .rd-frow #rd-f-group { flex: 0 1 150px; }
+  .rd-reset { background: transparent; border: 1px solid var(--rule); border-radius: var(--pill, 999px); min-height: 40px; padding: 0 15px; font: 600 13px var(--font-ui, inherit); cursor: pointer; color: var(--ink); }
+  .rd-reset:hover { border-color: var(--gold-deep); color: var(--gold-deep); }
+  .rd-count { margin-left: auto; font: 600 13px var(--font-num, monospace); color: var(--muted); }
+  .rd-main { padding-top: 22px; }
+  .rd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .rd-kpi { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+  .rd-kpi .rd-n { font: 600 30px var(--font-num, monospace); color: var(--ink); line-height: 1.1; }
+  .rd-kpi .rd-l { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .rd-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .rd-card h2 { font-size: 19px; margin: 0; }
+  .rd-note { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
+  .rd-legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin: 2px 0 10px; }
+  .rd-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .rd-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  #rd-daily { width: 100%; height: 230px; display: block; }
+  .rd-dx { display: flex; justify-content: space-between; font: 11px var(--font-num, monospace); color: var(--muted); margin-top: 2px; }
+  .rd-bars { display: flex; flex-direction: column; gap: 6px; }
+  .rd-hbar { display: grid; grid-template-columns: 140px 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+  .rd-hbar .rd-lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; color: var(--muted); }
+  .rd-hbar.rd-hi .rd-lab { color: var(--ink); font-weight: 700; }
+  .rd-hbar .rd-track { height: 18px; position: relative; }
+  .rd-hbar .rd-fill { display: block; height: 100%; border-radius: 5px; background: var(--coin); }
+  .rd-hbar .rd-fill.rd-alt { background: var(--rd-bar-muted); }
+  .rd-hbar .rd-fill.rd-ov { position: absolute; left: 0; top: 0; background: var(--gold-deep); }
+  .rd-hbar .rd-v { font-family: var(--font-num, monospace); color: var(--muted); min-width: 42px; text-align: right; }
+  .rd-fallback { list-style: none; margin: 0; padding: 0; }
+  .rd-fallback li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 13px; border-bottom: 1px solid var(--rule); }
+  .rd-fallback li .rd-v { font-family: var(--font-num, monospace); color: var(--muted); }
+  .rd-tablewrap { max-height: 30rem; overflow: auto; border: 1px solid var(--rule); border-radius: 10px; }
+  .rd-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 720px; }
+  .rd-table th { text-align: left; font: 600 12px var(--font-ui, inherit); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 11px 12px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--surface); }
+  .rd-table td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .rd-table tr:last-child td { border-bottom: 0; }
+  .rd-table .rd-vic { font-weight: 700; }
+  .rd-table .rd-num { white-space: nowrap; }
+  .rd-chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: var(--pill, 999px); white-space: nowrap; }
+  .rd-chip.ok { background: var(--ok-bg); color: var(--money); }
+  .rd-chip.chk { background: var(--chk-bg); color: var(--gold-deep); }
+  .rd-more { display: block; width: 100%; background: var(--paper); border: 0; border-top: 1px solid var(--rule); padding: 13px; font: 600 14px var(--font-ui, inherit); color: var(--gold-deep); cursor: pointer; }
+  .rd-emptymsg { padding: 36px; text-align: center; color: var(--muted); }
+  .rd-muted { color: var(--muted); }
+  .rd-small { font-size: 13px; }
+  .rd-cta-wrap { margin: 4px 0 20px; }
+  .rd-tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 7px 10px; font-size: 12px; z-index: 50; white-space: nowrap; display: none; }
+  .rd-tip .rd-sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  @media (max-width: 860px) {
+    .rd-grid2 { grid-template-columns: 1fr; }
+    .rd-hbar { grid-template-columns: 110px 1fr auto; }
+    .rd-thide { display: none; }
+  }
+</style>
