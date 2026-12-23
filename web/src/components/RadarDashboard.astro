@@ -27,6 +27,10 @@ const CN: Record<string, string> = es
   : { US: 'United States', GB: 'United Kingdom', CA: 'Canada', FR: 'France', DE: 'Germany', ES: 'Spain', IT: 'Italy', BR: 'Brazil', AU: 'Australia', NL: 'Netherlands', IN: 'India', JP: 'Japan', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', RU: 'Russia', CN: 'China', SE: 'Sweden', CH: 'Switzerland', BE: 'Belgium', AT: 'Austria', PL: 'Poland', PT: 'Portugal', IE: 'Ireland', NO: 'Norway', DK: 'Denmark', FI: 'Finland', NZ: 'New Zealand', ZA: 'South Africa', AE: 'United Arab Emirates', SA: 'Saudi Arabia', SG: 'Singapore', TH: 'Thailand', MY: 'Malaysia', ID: 'Indonesia', TR: 'Turkey', IL: 'Israel', TW: 'Taiwan', KR: 'South Korea', HK: 'Hong Kong', PH: 'Philippines', VN: 'Vietnam', GR: 'Greece', CZ: 'Czechia', RO: 'Romania', HU: 'Hungary', EG: 'Egypt', NG: 'Nigeria', BD: 'Bangladesh', BG: 'Bulgaria', BO: 'Bolivia', CR: 'Costa Rica', DO: 'Dominican Republic', EC: 'Ecuador', GA: 'Gabon', JM: 'Jamaica', KE: 'Kenya', KW: 'Kuwait', MA: 'Morocco', PA: 'Panama', PK: 'Pakistan', PR: 'Puerto Rico', PY: 'Paraguay', QA: 'Qatar', SK: 'Slovakia', SV: 'El Salvador', TT: 'Trinidad and Tobago', UA: 'Ukraine', UY: 'Uruguay', VE: 'Venezuela' };
 const cn = (c: string) => (c ? CN[c] || c : '');
 const tc = (x: string) => (!x ? '' : x.replace(/\b\w/g, (c) => c.toUpperCase()));
+const SEC_LBL: Record<string, string> = es
+  ? { salud: 'Salud', manufactura: 'Manufactura', servicios: 'Servicios', otros: 'Otros', retail: 'Retail', tecnologia: 'Tecnología', finanzas: 'Finanzas', construccion: 'Construcción', transporte: 'Transporte', educacion: 'Educación', gobierno: 'Gobierno', hoteleria: 'Hotelería', energia: 'Energía', medios: 'Medios', telecom: 'Telecomunicaciones', agro: 'Agro', mineria: 'Minería' }
+  : { salud: 'Healthcare', manufactura: 'Manufacturing', servicios: 'Services', otros: 'Other', retail: 'Retail', tecnologia: 'Technology', finanzas: 'Finance', construccion: 'Construction', transporte: 'Transportation', educacion: 'Education', gobierno: 'Government', hoteleria: 'Hospitality', energia: 'Energy', medios: 'Media', telecom: 'Telecom', agro: 'Agriculture', mineria: 'Mining' };
+const sl = (s: string) => (s ? (SEC_LBL[s] || tc(s)) : '');
 const realGroup = (g: string) => (g && !/^[-\u2013\u2014]+$/.test(g) ? g : '');
 const isVer = (r: string[]) => /^verif|^confirm/.test(r[ST]);
 const fmt = (n: number) => n.toLocaleString(es ? 'es' : 'en');
@@ -161,7 +165,7 @@ const t = es
       <section class="rd-card">
         <h2>{t.hSectors}</h2><p class="rd-note">{t.nSectors}</p>
         <div class="rd-bars" id="rd-r-sector">
-          <ul class="rd-fallback">{topSectors.map(([k, n]) => <li><span>{tc(k)}</span><span class="rd-v">{fmt(n)}</span></li>)}</ul>
+          <ul class="rd-fallback">{topSectors.map(([k, n]) => <li><span>{sl(k)}</span><span class="rd-v">{fmt(n)}</span></li>)}</ul>
         </div>
       </section>
       <section class="rd-card">
@@ -193,7 +197,7 @@ const t = es
                   <td class="rd-thide rd-muted rd-num">{r[DAY]}</td>
                   <td class="rd-vic">{r[V]}</td>
                   <td class="rd-thide">{cn(r[C]) || t.dash}</td>
-                  <td class="rd-thide">{tc(r[SEC]) || t.dash}</td>
+                  <td class="rd-thide">{sl(r[SEC]) || t.dash}</td>
                   <td>{gp ? tc(gp) : t.dash}</td>
                   <td><span class={`rd-chip ${vr ? 'ok' : 'chk'}`}>{vr ? t.verified : t.claimed}</span></td>
                   <td>{r[URL] ? <a href={r[URL]} rel="nofollow noopener" target="_blank">RansomLook</a> : <span class="rd-muted">{t.dash}</span>}</td>

@@ -16,6 +16,11 @@
   var CN_ES = { US: 'Estados Unidos', GB: 'Reino Unido', CA: 'Canadá', FR: 'Francia', DE: 'Alemania', ES: 'España', IT: 'Italia', BR: 'Brasil', AU: 'Australia', NL: 'Países Bajos', IN: 'India', JP: 'Japón', MX: 'México', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Perú', RU: 'Rusia', CN: 'China', SE: 'Suecia', CH: 'Suiza', BE: 'Bélgica', AT: 'Austria', PL: 'Polonia', PT: 'Portugal', IE: 'Irlanda', NO: 'Noruega', DK: 'Dinamarca', FI: 'Finlandia', NZ: 'Nueva Zelanda', ZA: 'Sudáfrica', AE: 'Emiratos Árabes Unidos', SA: 'Arabia Saudita', SG: 'Singapur', TH: 'Tailandia', MY: 'Malasia', ID: 'Indonesia', TR: 'Turquía', IL: 'Israel', TW: 'Taiwán', KR: 'Corea del Sur', HK: 'Hong Kong', PH: 'Filipinas', VN: 'Vietnam', GR: 'Grecia', CZ: 'Chequia', RO: 'Rumania', HU: 'Hungría', EG: 'Egipto', NG: 'Nigeria', BD: 'Bangladés', BG: 'Bulgaria', BO: 'Bolivia', CR: 'Costa Rica', DO: 'República Dominicana', EC: 'Ecuador', GA: 'Gabón', JM: 'Jamaica', KE: 'Kenia', KW: 'Kuwait', MA: 'Marruecos', PA: 'Panamá', PK: 'Pakistán', PR: 'Puerto Rico', PY: 'Paraguay', QA: 'Catar', SK: 'Eslovaquia', SV: 'El Salvador', TT: 'Trinidad y Tobago', UA: 'Ucrania', UY: 'Uruguay', VE: 'Venezuela' };
   var CN_EN = { US: 'United States', GB: 'United Kingdom', CA: 'Canada', FR: 'France', DE: 'Germany', ES: 'Spain', IT: 'Italy', BR: 'Brazil', AU: 'Australia', NL: 'Netherlands', IN: 'India', JP: 'Japan', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', RU: 'Russia', CN: 'China', SE: 'Sweden', CH: 'Switzerland', BE: 'Belgium', AT: 'Austria', PL: 'Poland', PT: 'Portugal', IE: 'Ireland', NO: 'Norway', DK: 'Denmark', FI: 'Finland', NZ: 'New Zealand', ZA: 'South Africa', AE: 'United Arab Emirates', SA: 'Saudi Arabia', SG: 'Singapore', TH: 'Thailand', MY: 'Malaysia', ID: 'Indonesia', TR: 'Turkey', IL: 'Israel', TW: 'Taiwan', KR: 'South Korea', HK: 'Hong Kong', PH: 'Philippines', VN: 'Vietnam', GR: 'Greece', CZ: 'Czechia', RO: 'Romania', HU: 'Hungary', EG: 'Egypt', NG: 'Nigeria', BD: 'Bangladesh', BG: 'Bulgaria', BO: 'Bolivia', CR: 'Costa Rica', DO: 'Dominican Republic', EC: 'Ecuador', GA: 'Gabon', JM: 'Jamaica', KE: 'Kenya', KW: 'Kuwait', MA: 'Morocco', PA: 'Panama', PK: 'Pakistan', PR: 'Puerto Rico', PY: 'Paraguay', QA: 'Qatar', SK: 'Slovakia', SV: 'El Salvador', TT: 'Trinidad and Tobago', UA: 'Ukraine', UY: 'Uruguay', VE: 'Venezuela' };
 
+  // Sector labels per language (raw feed value -> shown label). The option
+  // value stays the raw string, so filtering is unaffected; only display changes.
+  var SEC_ES = { salud: 'Salud', manufactura: 'Manufactura', servicios: 'Servicios', otros: 'Otros', retail: 'Retail', tecnologia: 'Tecnología', finanzas: 'Finanzas', construccion: 'Construcción', transporte: 'Transporte', educacion: 'Educación', gobierno: 'Gobierno', hoteleria: 'Hotelería', energia: 'Energía', medios: 'Medios', telecom: 'Telecomunicaciones', agro: 'Agro', mineria: 'Minería' };
+  var SEC_EN = { salud: 'Healthcare', manufactura: 'Manufacturing', servicios: 'Services', otros: 'Other', retail: 'Retail', tecnologia: 'Technology', finanzas: 'Finance', construccion: 'Construction', transporte: 'Transportation', educacion: 'Education', gobierno: 'Government', hoteleria: 'Hospitality', energia: 'Energy', medios: 'Media', telecom: 'Telecom', agro: 'Agriculture', mineria: 'Mining' };
+
   var STR = {
     es: {
       count: function (n, m) { return fmt(n) + ' de ' + fmt(m) + ' casos'; },
@@ -42,8 +47,10 @@
   };
   var S = STR[lang];
   var CN = lang === 'es' ? CN_ES : CN_EN;
+  var SL = lang === 'es' ? SEC_ES : SEC_EN;
 
   function cn(c) { return c ? (CN[c] || c) : ''; }
+  function sl(s) { return s ? (SL[s] || tc(s)) : ''; }
   function tc(s) { return !s ? '' : s.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
   function realGroup(g) { return g && !/^[-\u2013\u2014]+$/.test(g) ? g : ''; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
@@ -101,10 +108,10 @@
 
   function buildOptions() {
     var sectorSel = document.getElementById('rd-f-sector');
-    var sectors = freq(SEC).sort(function (a, b) { return a.localeCompare(b); });
+    var sectors = freq(SEC).sort(function (a, b) { return sl(a).localeCompare(sl(b), lang); });
     for (var i = 0; i < sectors.length; i++) {
       var o = document.createElement('option');
-      o.value = sectors[i]; o.textContent = tc(sectors[i]);
+      o.value = sectors[i]; o.textContent = sl(sectors[i]);
       sectorSel.appendChild(o);
     }
     var byName = function (a, b) { return a.localeCompare(b, lang); };
@@ -212,7 +219,7 @@
     if (elTake) elTake.innerHTML = html;
 
     drawDaily(rows);
-    drawBars('rd-r-sector', topList(rows, SEC), function (k) { return tc(k); }, false);
+    drawBars('rd-r-sector', topList(rows, SEC), function (k) { return sl(k); }, false);
     drawBars('rd-r-country', topList(rows, C), function (k) { return cn(k) || k; }, true);
     drawGroupBars('rd-r-group', topList(rows, G));
 
@@ -226,7 +233,7 @@
       out.push('<tr><td class="rd-thide rd-muted rd-num">' + esc(row[DAY]) + '</td>' +
         '<td class="rd-vic">' + esc(row[V]) + '</td>' +
         '<td class="rd-thide">' + (esc(cn(row[C])) || S.dash) + '</td>' +
-        '<td class="rd-thide">' + (esc(tc(row[SEC])) || S.dash) + '</td>' +
+        '<td class="rd-thide">' + (esc(sl(row[SEC])) || S.dash) + '</td>' +
         '<td>' + (gp ? esc(tc(gp)) : '<span class="rd-muted">' + S.dash + '</span>') + '</td>' +
         '<td><span class="rd-chip ' + (vr ? 'ok' : 'chk') + '">' + (vr ? S.verified : S.claimed) + '</span></td>' +
         '<td>' + src + '</td></tr>');
