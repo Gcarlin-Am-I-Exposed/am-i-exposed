@@ -136,6 +136,7 @@
     var reset = document.getElementById('rd-f-reset');
     if (reset) reset.addEventListener('click', function () {
       F.search = F.country = F.sector = F.group = F.status = F.type = '';
+      F.period = 30;
       Object.keys(ids).forEach(function (key) { var el = document.getElementById(ids[key]); if (el) el.value = ''; });
       shown = 120; render();
     });
