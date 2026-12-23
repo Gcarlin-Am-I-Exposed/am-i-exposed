@@ -14,7 +14,7 @@ const t = {
   <div class="wrap">
     <a class="brand" href={home}><svg aria-hidden="true"><use href="#m2a" /></svg><span>Am I Exposed?</span></a>
     <nav>
-      {!es && <a href="/settlements/">{t.settle}</a>}
+      <a href={es ? '/es/settlements/' : '/settlements/'}>{t.settle}</a>
       <a href={home}>{t.check}</a>
     </nav>
   </div>
