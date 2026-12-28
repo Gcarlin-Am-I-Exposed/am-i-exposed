@@ -2,7 +2,7 @@
 <!--
   Generado por tools/build-sitemap.py. No editar a mano.
 
-  8 pares de idioma mas 1267 paginas de acuerdos.
+  8 pares de idioma mas 1265 paginas de acuerdos.
   x-default apunta al ingles: es el mercado por defecto del producto.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -207,11 +207,6 @@
         <priority>0.9</priority>
     </url>
     <url>
-        <loc>https://www.am-i-exposed.com/settlements/benworth-capital-partners/</loc>
-        <lastmod>2026-12-28</lastmod>
-        <priority>0.9</priority>
-    </url>
-    <url>
         <loc>https://www.am-i-exposed.com/settlements/cornwell-quality-tools/</loc>
         <lastmod>2026-12-28</lastmod>
         <priority>0.9</priority>
@@ -263,11 +258,6 @@
     </url>
     <url>
         <loc>https://www.am-i-exposed.com/settlements/quatrro-business-support-services-inc/</loc>
-        <lastmod>2026-12-28</lastmod>
-        <priority>0.9</priority>
-    </url>
-    <url>
-        <loc>https://www.am-i-exposed.com/settlements/antigo-construction/</loc>
         <lastmod>2026-12-28</lastmod>
         <priority>0.9</priority>
     </url>

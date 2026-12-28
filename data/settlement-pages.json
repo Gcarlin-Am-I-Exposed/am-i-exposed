@@ -130,19 +130,6 @@
   "priority": "0.9"
  },
  {
-  "ruta": "/settlements/benworth-capital-partners/",
-  "empresa": "Benworth Capital Partners",
-  "tipo": "abierto",
-  "fondo": null,
-  "pago": 5000,
-  "plazo": "2026-12-21",
-  "abierto": false,
-  "sitio": "benworthdatasettlement.com",
-  "en_hibp": false,
-  "lastmod": "2026-12-28",
-  "priority": "0.9"
- },
- {
   "ruta": "/settlements/cornwell-quality-tools/",
   "empresa": "Cornwell Quality Tools",
   "tipo": "abierto",
@@ -281,19 +268,6 @@
   "plazo": "2027-02-03",
   "abierto": true,
   "sitio": "quatrrodatasettlement.com/form/claim",
-  "en_hibp": false,
-  "lastmod": "2026-12-28",
-  "priority": "0.9"
- },
- {
-  "ruta": "/settlements/antigo-construction/",
-  "empresa": "Antigo Construction",
-  "tipo": "abierto",
-  "fondo": 200000,
-  "pago": 3000,
-  "plazo": "2026-12-24",
-  "abierto": false,
-  "sitio": "www.antigodatabreachsettlement.com/kubacki-v-antigo-claim-form-login/",
   "en_hibp": false,
   "lastmod": "2026-12-28",
   "priority": "0.9"

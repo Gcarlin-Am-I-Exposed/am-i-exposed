@@ -1,8 +1,17 @@
 {
   "source": "https://www.ftc.gov/enforcement/refunds",
-  "generated": "2026-12-21T18:42:26Z",
+  "generated": "2026-12-28T19:51:40Z",
   "count": 76,
   "programs": [
+    {
+      "name": "Fortnite Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/fortnite-refunds",
+      "products": null,
+      "date": "December 2026",
+      "date_sort": "2026-12",
+      "administrator": "Rust Consulting, Inc.",
+      "phone": "1-833-915-0880"
+    },
     {
       "name": "NGL Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/ngl-settlement",
@@ -58,15 +67,6 @@
       "phone": "1-844-322-8146"
     },
     {
-      "name": "FloatMe Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/floatme-refunds",
-      "products": null,
-      "date": "November 2026",
-      "date_sort": "2026-11",
-      "administrator": "Rust Consulting, Inc.",
-      "phone": "1-833-637-4344"
-    },
-    {
       "name": "Pure Green Coffee Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/pure-green-coffee-refunds",
       "products": null,
@@ -74,6 +74,15 @@
       "date_sort": "2026-11",
       "administrator": "Epiq Systems",
       "phone": "1-877-839-1696"
+    },
+    {
+      "name": "FloatMe Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/floatme-refunds",
+      "products": null,
+      "date": "November 2026",
+      "date_sort": "2026-11",
+      "administrator": "Rust Consulting, Inc.",
+      "phone": "1-833-637-4344"
     },
     {
       "name": "Consumer Health Benefits Association Refunds",
@@ -121,6 +130,15 @@
       "phone": "1-833-472-1990"
     },
     {
+      "name": "Cleo AI Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/cleo-ai-refunds",
+      "products": null,
+      "date": "October 2026",
+      "date_sort": "2026-10",
+      "administrator": "Rust Consulting, Inc.",
+      "phone": "1-877-788-4958"
+    },
+    {
       "name": "AdvoCare Refunds",
       "url": "https://www.ftc.gov/enforcement/refunds/advocare-refunds",
       "products": null,
@@ -137,15 +155,6 @@
       "date_sort": "2026-10",
       "administrator": "Rust Consulting, Inc.",
       "phone": "1-866-290-0165"
-    },
-    {
-      "name": "Cleo AI Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/cleo-ai-refunds",
-      "products": null,
-      "date": "October 2026",
-      "date_sort": "2026-10",
-      "administrator": "Rust Consulting, Inc.",
-      "phone": "1-877-788-4958"
     },
     {
       "name": "GOAT Refunds",
@@ -292,15 +301,6 @@
       "phone": "1-844-804-3922"
     },
     {
-      "name": "National Landmark Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/national-landmark-refunds",
-      "products": null,
-      "date": "May 2026",
-      "date_sort": "2026-05",
-      "administrator": "Simpluris",
-      "phone": "1-844-804-5497"
-    },
-    {
       "name": "Coulter Motor Company Settlement",
       "url": "https://www.ftc.gov/enforcement/refunds/coulter-motor-company-settlement",
       "products": null,
@@ -308,6 +308,15 @@
       "date_sort": "2026-05",
       "administrator": "JND Legal Administration",
       "phone": "1-866-910-0913"
+    },
+    {
+      "name": "National Landmark Refunds",
+      "url": "https://www.ftc.gov/enforcement/refunds/national-landmark-refunds",
+      "products": null,
+      "date": "May 2026",
+      "date_sort": "2026-05",
+      "administrator": "Simpluris",
+      "phone": "1-844-804-5497"
     },
     {
       "name": "SuperGoodDeals.com Refunds",
@@ -461,15 +470,6 @@
       "date_sort": "2025-07",
       "administrator": "Analytics Consulting, LLC",
       "phone": "1-833-588-3361"
-    },
-    {
-      "name": "Fortnite Refunds",
-      "url": "https://www.ftc.gov/enforcement/refunds/fortnite-refunds",
-      "products": null,
-      "date": "July 2025",
-      "date_sort": "2025-07",
-      "administrator": "Rust Consulting, Inc.",
-      "phone": "1-833-915-0880"
     },
     {
       "name": "Roca Labs Refunds",
